@@ -39,11 +39,12 @@ from pathlib import Path
 ON_KAGGLE = Path("/kaggle").exists()
 
 REPO_URL = os.environ.get("SKYPOSE_REPO_URL", "https://github.com/SGU-ML25/PatternRecognition.git")
-BRANCH = "main"
+BRANCH = "compare-models"
 
-BACKBONE = "resnet18"     # "resnet18" (mặc định: nhẹ, nhanh, đủ chính xác cho game) | "resnet34" | "resnet50"
-EPOCHS = 20              # resnet18 trên T4 x2: ~15-18 phút/epoch (thường nghẽn ở 4 CPU nạp dữ liệu)
-BATCH_SIZE = 128         # tổng batch (DataParallel tự chia cho 2 GPU)
+BACKBONE = "vit_s"        # ĐỔI Ở ĐÂY mỗi lần chạy: "resnet50" | "hrnet_w32" | "vit_s" (đã train: "resnet18")
+EPOCHS = 20              # giữ 20 cho mọi model để so sánh công bằng (resnet18 trên T4 x2: ~16 phút/epoch)
+BATCH_SIZE = 128         # tổng batch (DataParallel tự chia cho 2 GPU); hết bộ nhớ thì giảm còn 96/64 và ghi lại
+MAX_TRAIN_HOURS = 10     # tự dừng gọn trước giới hạn phiên Kaggle (12h); sau đó train tiếp bằng RESUME_FROM
 RESUME_FROM = None        # vd. "/kaggle/input/skypose-ckpt/last.pt" để train tiếp
 SMOKE_TEST = not ON_KAGGLE  # chạy thử vài phút khi không ở trên Kaggle
 
@@ -54,7 +55,7 @@ LOGS = OUT / "logs"
 CROPS = Path("/tmp/skypose_crops") if ON_KAGGLE else BASE / "crops"   # crop tạm, không cần lưu
 LOGS.mkdir(parents=True, exist_ok=True)
 if SMOKE_TEST:
-    BACKBONE, EPOCHS, BATCH_SIZE = "resnet18", 1, 16
+    BACKBONE, EPOCHS, BATCH_SIZE = os.environ.get("SKYPOSE_SMOKE_BACKBONE", "resnet18"), 1, 16
 RUN_NAME = f"{datetime.now():%Y%m%d-%H%M}_{BACKBONE}_{'kaggle' if ON_KAGGLE else 'local'}"
 print(f"Lần chạy: {RUN_NAME} | smoke={SMOKE_TEST} | {BACKBONE} {EPOCHS} epoch, batch {BATCH_SIZE}")
 
@@ -75,7 +76,7 @@ info = {
     "run_name": RUN_NAME, "started": datetime.now().isoformat(timespec="seconds"), "status": "running",
     "platform": "kaggle" if ON_KAGGLE else "local", "python": platform.python_version(),
     "config": {"repo_url": REPO_URL, "branch": BRANCH, "backbone": BACKBONE, "epochs": EPOCHS,
-               "batch_size": BATCH_SIZE, "resume_from": RESUME_FROM, "smoke_test": SMOKE_TEST},
+               "batch_size": BATCH_SIZE, "max_train_hours": MAX_TRAIN_HOURS, "resume_from": RESUME_FROM, "smoke_test": SMOKE_TEST},
     "steps": [],
 }
 SECRETS = []  # chuỗi cần che trong log (token GitHub)
@@ -232,7 +233,7 @@ for step, split, images in (("02_prepare_val", "val", VAL_IMAGES), ("03_prepare_
 CKPT_DIR = OUT / BACKBONE
 if OK:
     cmd = [sys.executable, TRAIN / "train.py", "--backbone", BACKBONE, "--epochs", EPOCHS,
-           "--bs", BATCH_SIZE, "--out", CKPT_DIR]
+           "--bs", BATCH_SIZE, "--out", CKPT_DIR, "--max-hours", MAX_TRAIN_HOURS]
     if RESUME_FROM:
         cmd += ["--resume-from", RESUME_FROM]
     elif (CKPT_DIR / "last.pt").exists():
