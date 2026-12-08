@@ -15,7 +15,7 @@ from torch.utils.data import DataLoader, Subset
 
 from dataset import CocoPoseCrops
 from evaluate import coco_ap, pck, predict
-from model import PoseNet
+from model import BACKBONES, PoseNet, vit_param_groups
 from pose_utils import normalize_batch
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -37,10 +37,12 @@ def weighted_mse(pred, target, w):
 def main():
     global LOG_FILE
     ap = argparse.ArgumentParser()
-    ap.add_argument("--backbone", default="resnet18")
+    ap.add_argument("--backbone", default="resnet18", choices=BACKBONES)
     ap.add_argument("--epochs", type=int, default=30)
     ap.add_argument("--bs", type=int, default=32)
-    ap.add_argument("--lr", type=float, default=1e-3)
+    ap.add_argument("--lr", type=float, default=None, help="mặc định: 1e-3 (CNN), 5e-4 (vit_s)")
+    ap.add_argument("--max-hours", type=float, default=0,
+                    help="dừng gọn sau một epoch nếu epoch kế tiếp sẽ vượt giới hạn (0 = không giới hạn)")
     ap.add_argument("--workers", type=int, default=min(12, os.cpu_count() or 4))
     ap.add_argument("--limit", type=int, default=0, help="chỉ dùng N mẫu (chạy thử)")
     ap.add_argument("--eval-limit", type=int, default=0)
@@ -48,6 +50,10 @@ def main():
     ap.add_argument("--resume", action="store_true", help="train tiếp từ <out>/last.pt")
     ap.add_argument("--resume-from", default=None, help="train tiếp từ một last.pt ở nơi khác")
     args = ap.parse_args()
+    t_start = time.time()
+    is_vit = args.backbone == "vit_s"
+    if args.lr is None:
+        args.lr = 5e-4 if is_vit else 1e-3
 
     torch.backends.cudnn.benchmark = True
     device = "cuda"
@@ -77,7 +83,10 @@ def main():
     if torch.cuda.device_count() > 1:
         model = torch.nn.DataParallel(model)
         log(f"DataParallel trên {torch.cuda.device_count()} GPU")
-    opt = torch.optim.AdamW(model.parameters(), lr=args.lr, weight_decay=1e-4)
+    if is_vit:
+        opt = torch.optim.AdamW(vit_param_groups(core, args.lr), lr=args.lr)
+    else:
+        opt = torch.optim.AdamW(model.parameters(), lr=args.lr, weight_decay=1e-4)
     total, warm = args.epochs * len(dl), min(1000, len(dl))
     sched = torch.optim.lr_scheduler.LambdaLR(
         opt, lambda s: min(1, (s + 1) / warm) * 0.5 * (1 + math.cos(math.pi * min(s, total) / total)))
@@ -91,6 +100,9 @@ def main():
         sched.load_state_dict(ck["sched"]); scaler.load_state_dict(ck["scaler"])
         start, best = ck["epoch"] + 1, ck["best"]
         log(f"Resume từ epoch {ck['epoch']} ({resume_ck}), best AP={best:.4f}")
+        old_best = resume_ck.parent / "best.pt"
+        if old_best.exists() and not (out / "best.pt").exists():
+            shutil.copy(old_best, out / "best.pt")
         old_log = resume_ck.parent / "train_log.csv"
         if old_log.exists() and not log_path.exists():
             shutil.copy(old_log, log_path)  # giữ lịch sử các epoch trước
@@ -112,10 +124,13 @@ def main():
             loss = weighted_mse(pred.float(), hm, w)
             opt.zero_grad(set_to_none=True)
             scaler.scale(loss).backward()
+            if is_vit:
+                scaler.unscale_(opt)
+                torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
             scaler.step(opt); scaler.update(); sched.step()
             run += loss.item(); n += 1
             if it % 200 == 0:
-                log(f"ep {ep} it {it}/{len(dl)} loss {run / n:.6f} lr {sched.get_last_lr()[0]:.2e} "
+                log(f"ep {ep} it {it}/{len(dl)} loss {run / n:.6f} lr {max(sched.get_last_lr()):.2e} "
                     f"{(it + 1) * args.bs / (time.time() - t0):.0f} img/s")
         xy, conf = predict(model, val_ds, device, flip=True)
         coco, pk = coco_ap(val_ds, xy, conf), pck(val_ds, xy)
@@ -123,7 +138,7 @@ def main():
         log(f"== ep {ep}: loss {run / n:.6f} AP {coco['AP']:.4f} AP50 {coco['AP50']:.4f} "
             f"PCK@0.1(control) {pk['PCK@0.1']['control_joints']:.4f} ({mins:.1f} phút)")
         with open(log_path, "a", newline="") as f:
-            csv.writer(f).writerow([ep, run / n, sched.get_last_lr()[0], coco["AP"], coco["AP50"],
+            csv.writer(f).writerow([ep, run / n, max(sched.get_last_lr()), coco["AP"], coco["AP50"],
                                     coco["AP75"], coco["AR"], pk["PCK@0.1"]["control_joints"], mins])
         ck = {"model": core.state_dict(), "opt": opt.state_dict(), "sched": sched.state_dict(),
               "scaler": scaler.state_dict(), "epoch": ep, "best": max(best, coco["AP"]),
@@ -134,6 +149,11 @@ def main():
             torch.save({"model": core.state_dict(), "backbone": args.backbone, "epoch": ep, "coco": coco},
                        out / "best.pt")
             log(f"   -> best.pt (AP {best:.4f})")
+        used = (time.time() - t_start) / 3600
+        if args.max_hours and ep < args.epochs and used + (time.time() - t0) / 3600 > args.max_hours:
+            log(f"===== Dừng sau epoch {ep}/{args.epochs}: đã dùng {used:.1f}h, giới hạn {args.max_hours}h. "
+                f"Train tiếp bằng --resume-from {out / 'last.pt'}")
+            break
     log(f"===== Xong: best AP {best:.4f}")
 
 

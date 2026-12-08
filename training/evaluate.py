@@ -120,6 +120,7 @@ def main():
     xy, conf = predict(model, ds, device, flip=not args.no_flip)
     res = {"checkpoint": args.ckpt, "backbone": ck["backbone"], "epoch": ck.get("epoch"),
            "flip_test": not args.no_flip, "num_instances": len(ds),
+           "params_M": sum(p.numel() for p in model.parameters()) / 1e6,
            "coco": coco_ap(ds, xy, conf), "pck": pck(ds, xy),
            "latency_ms_fp16_bs1": speed(model, device)}
     Path(args.out).parent.mkdir(parents=True, exist_ok=True)
