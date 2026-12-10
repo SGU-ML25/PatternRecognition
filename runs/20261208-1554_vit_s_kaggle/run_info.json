@@ -1,0 +1,99 @@
+{
+  "run_name": "20261208-1554_vit_s_kaggle",
+  "started": "2026-12-08T15:54:12",
+  "status": "success",
+  "platform": "kaggle",
+  "python": "3.13.16",
+  "config": {
+    "repo_url": "https://github.com/SGU-ML25/PatternRecognition.git",
+    "branch": "compare-models",
+    "backbone": "vit_s",
+    "epochs": 30,
+    "batch_size": 128,
+    "max_train_hours": 10,
+    "resume_from": null,
+    "smoke_test": false
+  },
+  "steps": [
+    {
+      "step": "01_setup",
+      "cmd": "git clone --depth 1 --branch compare-models https://github.com/SGU-ML25/PatternRecognition.git /kaggle/working/repo",
+      "log": "logs/01_setup.log",
+      "started": "2026-12-08T15:54:12",
+      "exit_code": 0,
+      "minutes": 0.02,
+      "ok": true
+    },
+    {
+      "step": "01_setup",
+      "cmd": "/usr/bin/python3 -m pip install -q -r /kaggle/working/repo/requirements-train.txt",
+      "log": "logs/01_setup.log",
+      "started": "2026-12-08T15:54:13",
+      "exit_code": 0,
+      "minutes": 0.05,
+      "ok": true
+    },
+    {
+      "step": "02_prepare_val",
+      "cmd": "/usr/bin/python3 /kaggle/working/repo/training/prepare_data.py --split val --workers 64",
+      "log": "logs/02_prepare_val.log",
+      "started": "2026-12-08T15:54:38",
+      "exit_code": 0,
+      "minutes": 0.36,
+      "ok": true
+    },
+    {
+      "step": "03_prepare_train",
+      "cmd": "/usr/bin/python3 /kaggle/working/repo/training/prepare_data.py --split train --workers 64",
+      "log": "logs/03_prepare_train.log",
+      "started": "2026-12-08T15:55:00",
+      "exit_code": 0,
+      "minutes": 7.77,
+      "ok": true
+    },
+    {
+      "step": "04_train",
+      "cmd": "/usr/bin/python3 /kaggle/working/repo/training/train.py --backbone vit_s --epochs 30 --bs 128 --out /kaggle/working/out/vit_s --max-hours 10",
+      "log": "logs/04_train.log",
+      "started": "2026-12-08T16:02:46",
+      "exit_code": 0,
+      "minutes": 473.35,
+      "ok": true
+    },
+    {
+      "step": "05_evaluate",
+      "cmd": "/usr/bin/python3 /kaggle/working/repo/training/evaluate.py --ckpt /kaggle/working/out/vit_s/best.pt --out /kaggle/working/out/eval_vit_s.json",
+      "log": "logs/05_evaluate.log",
+      "started": "2026-12-08T23:56:07",
+      "exit_code": 0,
+      "minutes": 0.63,
+      "ok": true
+    },
+    {
+      "step": "06_figures",
+      "cmd": "/usr/bin/python3 /kaggle/working/repo/training/make_figures.py --run vit_s:/kaggle/working/out/vit_s/train.log:/kaggle/working/out/vit_s/train_log.csv --eval /kaggle/working/out/eval_vit_s.json --fig-dir /kaggle/working/out/figures",
+      "log": "logs/06_figures.log",
+      "started": "2026-12-08T23:56:45",
+      "exit_code": 0,
+      "minutes": 0.03,
+      "ok": true
+    }
+  ],
+  "git": {
+    "commit": "b6696a92567878bdaa7cd53a622676d1168585a7",
+    "message": " HRNet-W32, ViT-S",
+    "date": "2026-12-08T22:21:13+07:00"
+  },
+  "torch": "2.11.0+cu130",
+  "gpus": [
+    "Tesla T4",
+    "Tesla T4"
+  ],
+  "data": {
+    "annotations": "/kaggle/working/annotations",
+    "train_images": "images.cocodataset.org",
+    "val_images": "images.cocodataset.org",
+    "crops": "/tmp/skypose_crops"
+  },
+  "finished": "2026-12-08T23:56:47"
+}

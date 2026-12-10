@@ -1,0 +1,218 @@
+$ /usr/bin/python3 /kaggle/working/repo/training/train.py --backbone vit_s --epochs 30 --bs 128 --out /kaggle/working/out/vit_s --max-hours 10
+===== Bắt đầu: /kaggle/working/repo/training/train.py --backbone vit_s --epochs 30 --bs 128 --out /kaggle/working/out/vit_s --max-hours 10
+config: {'backbone': 'vit_s', 'epochs': 30, 'bs': 128, 'lr': 0.0005, 'max_hours': 10.0, 'workers': 4, 'limit': 0, 'eval_limit': 0, 'out': '/kaggle/working/out/vit_s', 'resume': False, 'resume_from': None}
+torch 2.11.0+cu130 | GPU: ['Tesla T4', 'Tesla T4']
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+DataParallel trên 2 GPU
+vit_s: 127392 mẫu train, 995 iter/epoch, 6352 mẫu val
+ep 1 it 0/995 loss 0.001014 lr 1.01e-06 12 img/s
+ep 1 it 200/995 loss 0.000814 lr 1.01e-04 143 img/s
+ep 1 it 400/995 loss 0.000737 lr 2.02e-04 145 img/s
+ep 1 it 600/995 loss 0.000694 lr 3.02e-04 145 img/s
+ep 1 it 800/995 loss 0.000665 lr 4.02e-04 145 img/s
+/usr/local/lib/python3.13/dist-packages/torch/utils/data/dataloader.py:424: UserWarning: This DataLoader will create 8 worker processes in total. Our suggested max number of worker in current system is 4, which is smaller than what this DataLoader is going to create. Please be aware that excessive worker creation might get DataLoader running slow or even freeze, lower the worker number to avoid potential slowness/freeze if necessary.
+  self.check_worker_number_rationality()
+/usr/local/lib/python3.13/dist-packages/torch/utils/data/dataloader.py:432: UserWarning: This DataLoader will create 8 worker processes in total. Our suggested max number of worker in current system is 4, which is smaller than what this DataLoader is going to create. Please be aware that excessive worker creation might get DataLoader running slow or even freeze, lower the worker number to avoid potential slowness/freeze if necessary.
+  self.check_worker_number_rationality()
+== ep 1: loss 0.000644 AP 0.3991 AP50 0.7565 PCK@0.1(control) 0.7585 (15.6 phút)
+   -> best.pt (AP 0.3991)
+ep 2 it 0/995 loss 0.000530 lr 4.99e-04 64 img/s
+ep 2 it 200/995 loss 0.000534 lr 4.98e-04 145 img/s
+ep 2 it 400/995 loss 0.000528 lr 4.97e-04 145 img/s
+ep 2 it 600/995 loss 0.000521 lr 4.96e-04 146 img/s
+ep 2 it 800/995 loss 0.000516 lr 4.96e-04 146 img/s
+== ep 2: loss 0.000511 AP 0.4645 AP50 0.7912 PCK@0.1(control) 0.8034 (15.6 phút)
+   -> best.pt (AP 0.4645)
+ep 3 it 0/995 loss 0.000501 lr 4.95e-04 66 img/s
+ep 3 it 200/995 loss 0.000481 lr 4.93e-04 144 img/s
+ep 3 it 400/995 loss 0.000477 lr 4.92e-04 145 img/s
+ep 3 it 600/995 loss 0.000475 lr 4.91e-04 145 img/s
+ep 3 it 800/995 loss 0.000472 lr 4.89e-04 145 img/s
+== ep 3: loss 0.000470 AP 0.4994 AP50 0.8136 PCK@0.1(control) 0.8192 (15.7 phút)
+   -> best.pt (AP 0.4994)
+ep 4 it 0/995 loss 0.000453 lr 4.88e-04 71 img/s
+ep 4 it 200/995 loss 0.000453 lr 4.86e-04 144 img/s
+ep 4 it 400/995 loss 0.000451 lr 4.84e-04 145 img/s
+ep 4 it 600/995 loss 0.000450 lr 4.82e-04 145 img/s
+ep 4 it 800/995 loss 0.000448 lr 4.80e-04 145 img/s
+== ep 4: loss 0.000447 AP 0.5306 AP50 0.8281 PCK@0.1(control) 0.8352 (15.7 phút)
+   -> best.pt (AP 0.5306)
+ep 5 it 0/995 loss 0.000442 lr 4.78e-04 72 img/s
+ep 5 it 200/995 loss 0.000437 lr 4.76e-04 144 img/s
+ep 5 it 400/995 loss 0.000434 lr 4.74e-04 145 img/s
+ep 5 it 600/995 loss 0.000433 lr 4.72e-04 145 img/s
+ep 5 it 800/995 loss 0.000431 lr 4.69e-04 145 img/s
+== ep 5: loss 0.000430 AP 0.5485 AP50 0.8381 PCK@0.1(control) 0.8453 (15.7 phút)
+   -> best.pt (AP 0.5485)
+ep 6 it 0/995 loss 0.000412 lr 4.66e-04 70 img/s
+ep 6 it 200/995 loss 0.000420 lr 4.64e-04 145 img/s
+ep 6 it 400/995 loss 0.000419 lr 4.61e-04 145 img/s
+ep 6 it 600/995 loss 0.000417 lr 4.58e-04 145 img/s
+ep 6 it 800/995 loss 0.000417 lr 4.55e-04 145 img/s
+== ep 6: loss 0.000417 AP 0.5605 AP50 0.8392 PCK@0.1(control) 0.8509 (15.6 phút)
+   -> best.pt (AP 0.5605)
+ep 7 it 0/995 loss 0.000397 lr 4.52e-04 67 img/s
+ep 7 it 200/995 loss 0.000409 lr 4.49e-04 144 img/s
+ep 7 it 400/995 loss 0.000409 lr 4.46e-04 145 img/s
+ep 7 it 600/995 loss 0.000407 lr 4.43e-04 145 img/s
+ep 7 it 800/995 loss 0.000406 lr 4.39e-04 145 img/s
+== ep 7: loss 0.000406 AP 0.5724 AP50 0.8492 PCK@0.1(control) 0.8577 (15.7 phút)
+   -> best.pt (AP 0.5724)
+ep 8 it 0/995 loss 0.000410 lr 4.36e-04 74 img/s
+ep 8 it 200/995 loss 0.000396 lr 4.32e-04 144 img/s
+ep 8 it 400/995 loss 0.000397 lr 4.29e-04 145 img/s
+ep 8 it 600/995 loss 0.000396 lr 4.25e-04 145 img/s
+ep 8 it 800/995 loss 0.000396 lr 4.21e-04 145 img/s
+== ep 8: loss 0.000396 AP 0.5890 AP50 0.8594 PCK@0.1(control) 0.8668 (15.7 phút)
+   -> best.pt (AP 0.5890)
+ep 9 it 0/995 loss 0.000358 lr 4.17e-04 75 img/s
+ep 9 it 200/995 loss 0.000392 lr 4.13e-04 144 img/s
+ep 9 it 400/995 loss 0.000390 lr 4.09e-04 144 img/s
+ep 9 it 600/995 loss 0.000389 lr 4.05e-04 145 img/s
+ep 9 it 800/995 loss 0.000389 lr 4.01e-04 145 img/s
+== ep 9: loss 0.000388 AP 0.5938 AP50 0.8604 PCK@0.1(control) 0.8701 (15.7 phút)
+   -> best.pt (AP 0.5938)
+ep 10 it 0/995 loss 0.000404 lr 3.97e-04 72 img/s
+ep 10 it 200/995 loss 0.000386 lr 3.93e-04 144 img/s
+ep 10 it 400/995 loss 0.000384 lr 3.88e-04 144 img/s
+ep 10 it 600/995 loss 0.000383 lr 3.84e-04 145 img/s
+ep 10 it 800/995 loss 0.000382 lr 3.79e-04 145 img/s
+== ep 10: loss 0.000382 AP 0.6005 AP50 0.8595 PCK@0.1(control) 0.8698 (15.7 phút)
+   -> best.pt (AP 0.6005)
+ep 11 it 0/995 loss 0.000345 lr 3.75e-04 67 img/s
+ep 11 it 200/995 loss 0.000377 lr 3.70e-04 144 img/s
+ep 11 it 400/995 loss 0.000376 lr 3.66e-04 145 img/s
+ep 11 it 600/995 loss 0.000376 lr 3.61e-04 145 img/s
+ep 11 it 800/995 loss 0.000375 lr 3.56e-04 145 img/s
+== ep 11: loss 0.000375 AP 0.6095 AP50 0.8701 PCK@0.1(control) 0.8759 (15.7 phút)
+   -> best.pt (AP 0.6095)
+ep 12 it 0/995 loss 0.000406 lr 3.52e-04 60 img/s
+ep 12 it 200/995 loss 0.000371 lr 3.47e-04 144 img/s
+ep 12 it 400/995 loss 0.000370 lr 3.42e-04 145 img/s
+ep 12 it 600/995 loss 0.000369 lr 3.37e-04 145 img/s
+ep 12 it 800/995 loss 0.000369 lr 3.32e-04 145 img/s
+== ep 12: loss 0.000369 AP 0.6119 AP50 0.8708 PCK@0.1(control) 0.8773 (15.7 phút)
+   -> best.pt (AP 0.6119)
+ep 13 it 0/995 loss 0.000349 lr 3.27e-04 70 img/s
+ep 13 it 200/995 loss 0.000363 lr 3.22e-04 144 img/s
+ep 13 it 400/995 loss 0.000365 lr 3.17e-04 145 img/s
+ep 13 it 600/995 loss 0.000364 lr 3.12e-04 145 img/s
+ep 13 it 800/995 loss 0.000366 lr 3.07e-04 145 img/s
+== ep 13: loss 0.000365 AP 0.6206 AP50 0.8709 PCK@0.1(control) 0.8804 (15.7 phút)
+   -> best.pt (AP 0.6206)
+ep 14 it 0/995 loss 0.000376 lr 3.02e-04 65 img/s
+ep 14 it 200/995 loss 0.000360 lr 2.97e-04 144 img/s
+ep 14 it 400/995 loss 0.000361 lr 2.92e-04 145 img/s
+ep 14 it 600/995 loss 0.000360 lr 2.86e-04 145 img/s
+ep 14 it 800/995 loss 0.000360 lr 2.81e-04 145 img/s
+== ep 14: loss 0.000360 AP 0.6187 AP50 0.8705 PCK@0.1(control) 0.8800 (15.7 phút)
+ep 15 it 0/995 loss 0.000341 lr 2.76e-04 74 img/s
+ep 15 it 200/995 loss 0.000355 lr 2.71e-04 144 img/s
+ep 15 it 400/995 loss 0.000355 lr 2.66e-04 145 img/s
+ep 15 it 600/995 loss 0.000356 lr 2.60e-04 145 img/s
+ep 15 it 800/995 loss 0.000355 lr 2.55e-04 145 img/s
+== ep 15: loss 0.000355 AP 0.6290 AP50 0.8816 PCK@0.1(control) 0.8849 (15.7 phút)
+   -> best.pt (AP 0.6290)
+ep 16 it 0/995 loss 0.000357 lr 2.50e-04 72 img/s
+ep 16 it 200/995 loss 0.000351 lr 2.45e-04 144 img/s
+ep 16 it 400/995 loss 0.000352 lr 2.39e-04 145 img/s
+ep 16 it 600/995 loss 0.000352 lr 2.34e-04 145 img/s
+ep 16 it 800/995 loss 0.000352 lr 2.29e-04 145 img/s
+== ep 16: loss 0.000352 AP 0.6247 AP50 0.8710 PCK@0.1(control) 0.8820 (15.7 phút)
+ep 17 it 0/995 loss 0.000351 lr 2.24e-04 76 img/s
+ep 17 it 200/995 loss 0.000349 lr 2.19e-04 144 img/s
+ep 17 it 400/995 loss 0.000348 lr 2.13e-04 144 img/s
+ep 17 it 600/995 loss 0.000347 lr 2.08e-04 144 img/s
+ep 17 it 800/995 loss 0.000348 lr 2.03e-04 144 img/s
+== ep 17: loss 0.000347 AP 0.6318 AP50 0.8814 PCK@0.1(control) 0.8863 (15.8 phút)
+   -> best.pt (AP 0.6318)
+ep 18 it 0/995 loss 0.000333 lr 1.98e-04 77 img/s
+ep 18 it 200/995 loss 0.000344 lr 1.93e-04 144 img/s
+ep 18 it 400/995 loss 0.000345 lr 1.88e-04 145 img/s
+ep 18 it 600/995 loss 0.000345 lr 1.83e-04 145 img/s
+ep 18 it 800/995 loss 0.000344 lr 1.78e-04 145 img/s
+== ep 18: loss 0.000344 AP 0.6376 AP50 0.8818 PCK@0.1(control) 0.8887 (15.7 phút)
+   -> best.pt (AP 0.6376)
+ep 19 it 0/995 loss 0.000368 lr 1.73e-04 75 img/s
+ep 19 it 200/995 loss 0.000343 lr 1.68e-04 143 img/s
+ep 19 it 400/995 loss 0.000341 lr 1.63e-04 144 img/s
+ep 19 it 600/995 loss 0.000341 lr 1.58e-04 144 img/s
+ep 19 it 800/995 loss 0.000341 lr 1.53e-04 144 img/s
+== ep 19: loss 0.000341 AP 0.6408 AP50 0.8823 PCK@0.1(control) 0.8899 (15.8 phút)
+   -> best.pt (AP 0.6408)
+ep 20 it 0/995 loss 0.000314 lr 1.48e-04 66 img/s
+ep 20 it 200/995 loss 0.000339 lr 1.44e-04 143 img/s
+ep 20 it 400/995 loss 0.000337 lr 1.39e-04 143 img/s
+ep 20 it 600/995 loss 0.000337 lr 1.34e-04 144 img/s
+ep 20 it 800/995 loss 0.000337 lr 1.29e-04 144 img/s
+== ep 20: loss 0.000337 AP 0.6398 AP50 0.8821 PCK@0.1(control) 0.8900 (15.8 phút)
+ep 21 it 0/995 loss 0.000334 lr 1.25e-04 73 img/s
+ep 21 it 200/995 loss 0.000337 lr 1.20e-04 144 img/s
+ep 21 it 400/995 loss 0.000336 lr 1.16e-04 144 img/s
+ep 21 it 600/995 loss 0.000336 lr 1.12e-04 144 img/s
+ep 21 it 800/995 loss 0.000336 lr 1.07e-04 144 img/s
+== ep 21: loss 0.000336 AP 0.6426 AP50 0.8825 PCK@0.1(control) 0.8914 (15.8 phút)
+   -> best.pt (AP 0.6426)
+ep 22 it 0/995 loss 0.000334 lr 1.03e-04 50 img/s
+ep 22 it 200/995 loss 0.000331 lr 9.88e-05 143 img/s
+ep 22 it 400/995 loss 0.000332 lr 9.47e-05 143 img/s
+ep 22 it 600/995 loss 0.000332 lr 9.06e-05 144 img/s
+ep 22 it 800/995 loss 0.000332 lr 8.65e-05 144 img/s
+== ep 22: loss 0.000332 AP 0.6463 AP50 0.8819 PCK@0.1(control) 0.8913 (15.8 phút)
+   -> best.pt (AP 0.6463)
+ep 23 it 0/995 loss 0.000306 lr 8.27e-05 69 img/s
+ep 23 it 200/995 loss 0.000329 lr 7.88e-05 143 img/s
+ep 23 it 400/995 loss 0.000330 lr 7.50e-05 144 img/s
+ep 23 it 600/995 loss 0.000330 lr 7.13e-05 144 img/s
+ep 23 it 800/995 loss 0.000330 lr 6.77e-05 144 img/s
+== ep 23: loss 0.000330 AP 0.6480 AP50 0.8826 PCK@0.1(control) 0.8922 (15.8 phút)
+   -> best.pt (AP 0.6480)
+ep 24 it 0/995 loss 0.000330 lr 6.42e-05 70 img/s
+ep 24 it 200/995 loss 0.000331 lr 6.07e-05 143 img/s
+ep 24 it 400/995 loss 0.000330 lr 5.73e-05 143 img/s
+ep 24 it 600/995 loss 0.000329 lr 5.40e-05 143 img/s
+ep 24 it 800/995 loss 0.000329 lr 5.08e-05 143 img/s
+== ep 24: loss 0.000328 AP 0.6493 AP50 0.8828 PCK@0.1(control) 0.8944 (15.9 phút)
+   -> best.pt (AP 0.6493)
+ep 25 it 0/995 loss 0.000331 lr 4.77e-05 53 img/s
+ep 25 it 200/995 loss 0.000326 lr 4.47e-05 142 img/s
+ep 25 it 400/995 loss 0.000327 lr 4.17e-05 143 img/s
+ep 25 it 600/995 loss 0.000327 lr 3.89e-05 143 img/s
+ep 25 it 800/995 loss 0.000327 lr 3.61e-05 143 img/s
+== ep 25: loss 0.000327 AP 0.6500 AP50 0.8828 PCK@0.1(control) 0.8943 (15.9 phút)
+   -> best.pt (AP 0.6500)
+ep 26 it 0/995 loss 0.000328 lr 3.35e-05 66 img/s
+ep 26 it 200/995 loss 0.000327 lr 3.09e-05 142 img/s
+ep 26 it 400/995 loss 0.000326 lr 2.84e-05 143 img/s
+ep 26 it 600/995 loss 0.000326 lr 2.60e-05 143 img/s
+ep 26 it 800/995 loss 0.000325 lr 2.37e-05 143 img/s
+== ep 26: loss 0.000326 AP 0.6503 AP50 0.8827 PCK@0.1(control) 0.8949 (15.9 phút)
+   -> best.pt (AP 0.6503)
+ep 27 it 0/995 loss 0.000326 lr 2.16e-05 63 img/s
+ep 27 it 200/995 loss 0.000327 lr 1.95e-05 142 img/s
+ep 27 it 400/995 loss 0.000326 lr 1.75e-05 143 img/s
+ep 27 it 600/995 loss 0.000325 lr 1.56e-05 143 img/s
+ep 27 it 800/995 loss 0.000325 lr 1.39e-05 143 img/s
+== ep 27: loss 0.000325 AP 0.6506 AP50 0.8826 PCK@0.1(control) 0.8949 (15.9 phút)
+   -> best.pt (AP 0.6506)
+ep 28 it 0/995 loss 0.000333 lr 1.22e-05 61 img/s
+ep 28 it 200/995 loss 0.000324 lr 1.07e-05 142 img/s
+ep 28 it 400/995 loss 0.000325 lr 9.19e-06 143 img/s
+ep 28 it 600/995 loss 0.000324 lr 7.83e-06 143 img/s
+ep 28 it 800/995 loss 0.000325 lr 6.58e-06 143 img/s
+== ep 28: loss 0.000325 AP 0.6508 AP50 0.8825 PCK@0.1(control) 0.8951 (15.9 phút)
+   -> best.pt (AP 0.6508)
+ep 29 it 0/995 loss 0.000333 lr 5.46e-06 62 img/s
+ep 29 it 200/995 loss 0.000325 lr 4.42e-06 143 img/s
+ep 29 it 400/995 loss 0.000324 lr 3.49e-06 144 img/s
+ep 29 it 600/995 loss 0.000324 lr 2.67e-06 144 img/s
+ep 29 it 800/995 loss 0.000325 lr 1.95e-06 144 img/s
+== ep 29: loss 0.000324 AP 0.6509 AP50 0.8827 PCK@0.1(control) 0.8954 (15.8 phút)
+   -> best.pt (AP 0.6509)
+ep 30 it 0/995 loss 0.000324 lr 1.37e-06 49 img/s
+ep 30 it 200/995 loss 0.000324 lr 8.72e-07 143 img/s
+ep 30 it 400/995 loss 0.000324 lr 4.88e-07 143 img/s
+ep 30 it 600/995 loss 0.000323 lr 2.15e-07 143 img/s
+ep 30 it 800/995 loss 0.000324 lr 5.21e-08 144 img/s
+== ep 30: loss 0.000324 AP 0.6508 AP50 0.8826 PCK@0.1(control) 0.8954 (15.9 phút)
+===== Xong: best AP 0.6509
