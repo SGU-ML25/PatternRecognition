@@ -34,6 +34,17 @@ const wind = new THREE.LineSegments(windGeo, new THREE.LineBasicMaterial({ color
 scene.add(wind);
 const windSeeds = Array.from({ length: windN }, () => new THREE.Vector3((Math.random() - 0.5) * 60, (Math.random() - 0.5) * 30, -Math.random() * 120));
 
+// ---------- Độ khó (chỉnh ở đây) ----------
+// Giá trị cũ ghi trong ngoặc. Cổng cách nhau 170-250 m (~8 s bay), cao 22-48 m trên mặt đất.
+const TUNE = {
+  sink: 1.0,        // m/s chìm khi lượn, không vỗ (2.2: mất ~17 m mỗi cổng)
+  flapLift: 42,     // m/s² gia tốc lên khi flap = 1 (30)
+  bankResp: 9,      // độ nhanh bank theo lệnh, 1/s (5)
+  rollResp: 7,      // độ nhanh thân chim nghiêng theo bank, 1/s (4)
+  turnRate: 1.35,   // rad/s khi nghiêng hết cỡ (1.25)
+  kbFlapDecay: 2.0, // bàn phím: flap giảm bao nhiêu mỗi giây sau khi nhả Space (2.2); giữ Space = vỗ liên tục
+};
+
 // ---------- Trạng thái ----------
 const state = {
   mode: 'menu', input: 'keyboard',
@@ -59,7 +70,7 @@ addEventListener('keyup', (e) => keys.delete(e.code));
 function keyboardControl(dt) {
   const target = (keys.has('ArrowLeft') || keys.has('KeyA') ? 1 : 0) - (keys.has('ArrowRight') || keys.has('KeyD') ? 1 : 0);
   state.kbBank = (state.kbBank || 0) + (target - (state.kbBank || 0)) * (1 - Math.exp(-6 * dt));
-  state.kbFlap = Math.max(0, (state.kbFlap || 0) - dt * 2.2);
+  state.kbFlap = keys.has('Space') ? 1 : Math.max(0, (state.kbFlap || 0) - dt * TUNE.kbFlapDecay);
   const dive = keys.has('ArrowDown') || keys.has('KeyS') ? 1 : 0;
   return { present: true, bank: state.kbBank, flap: state.kbFlap, dive, wing_left: null, wing_right: null, keyboard: true };
 }
@@ -71,19 +82,19 @@ const pose = new PoseClient($('cam'), $('cam-overlay'), $('pose-stats'));
 const FWD = new THREE.Vector3();
 function fly(dt, c, autopilot) {
   if (autopilot) c = { present: true, bank: 0, flap: 0, dive: 0, wing_left: null, wing_right: null };
-  const k = 1 - Math.exp(-5 * dt);
+  const k = 1 - Math.exp(-TUNE.bankResp * dt);
   state.bank += (c.bank - state.bank) * k;
   state.dive += (c.dive - state.dive) * k;
   state.flap = c.flap;
 
-  state.roll += (state.bank * 0.95 - state.roll) * (1 - Math.exp(-4 * dt));
-  state.yaw += Math.sin(state.roll) * 1.25 * dt;            // nghiêng cánh -> rẽ
+  state.roll += (state.bank * 0.95 - state.roll) * (1 - Math.exp(-TUNE.rollResp * dt));
+  state.yaw += Math.sin(state.roll) * TUNE.turnRate * dt;   // nghiêng cánh -> rẽ
 
   // Vận tốc thẳng đứng: lượn chìm chậm, vỗ cánh đẩy lên, bổ nhào lao xuống
-  let vyTarget = autopilot ? (state.pos.y < terrainHeight(state.pos.x, state.pos.z) + 30 ? 3 : 0) : -2.2;
+  let vyTarget = autopilot ? (state.pos.y < terrainHeight(state.pos.x, state.pos.z) + 30 ? 3 : 0) : -TUNE.sink;
   vyTarget -= state.dive * 22;
   state.vy += (vyTarget - state.vy) * (1 - Math.exp(-1.2 * dt));
-  state.vy += state.flap * 30 * dt;
+  state.vy += state.flap * TUNE.flapLift * dt;
   state.vy = THREE.MathUtils.clamp(state.vy, -26, 14);
 
   // Tốc độ: bổ nhào tăng tốc, vỗ cánh/leo cao làm chậm dần về tốc độ chuẩn

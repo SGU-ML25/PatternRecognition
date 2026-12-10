@@ -29,7 +29,9 @@ export class PoseClient {
     this._setupCrop();
     this.video.addEventListener('resize', () => this._setupCrop());
     const proto = location.protocol === 'https:' ? 'wss' : 'ws';
-    this.ws = new WebSocket(`${proto}://${location.host}/ws/pose`);
+    // ?control=formula|hybrid|model trên URL game -> chọn cách điều khiển cho kết nối này (so sánh 3 phương án)
+    const control = new URLSearchParams(location.search).get('control');
+    this.ws = new WebSocket(`${proto}://${location.host}/ws/pose${control ? `?control=${encodeURIComponent(control)}` : ''}`);
     this.ws.binaryType = 'arraybuffer';
     await new Promise((ok, fail) => { this.ws.onopen = ok; this.ws.onerror = fail; });
     this.ws.onmessage = (e) => this._onResult(JSON.parse(e.data));
@@ -69,7 +71,9 @@ export class PoseClient {
     if (now - this._t0 > 500) {
       this.fps = this._frames * 1000 / (now - this._t0);
       this._frames = 0; this._t0 = now;
-      this.statsEl.textContent = `pose ${this.fps.toFixed(0)} FPS · model ${r.latency_ms} ms · RTT ${r.rtt.toFixed(0)} ms`;
+      const a = r.control && 'action' in r.control
+        ? ` · hành động ${r.control.action ?? '…'}${r.control.action ? ` ${(r.control.action_prob * 100).toFixed(0)}%` : ''}` : '';
+      this.statsEl.textContent = `pose ${this.fps.toFixed(0)} FPS · model ${r.latency_ms} ms · RTT ${r.rtt.toFixed(0)} ms${a}`;
     }
     this._draw(r);
     this._send(); // gửi khung kế tiếp ngay khi nhận kết quả

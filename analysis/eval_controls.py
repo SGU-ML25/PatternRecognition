@@ -33,9 +33,9 @@ FLAP_OUT_THR = 0.1  # `flap` (0..1) > ngưỡng này coi là đang vỗ  (<=> v 
 @dataclass
 class Rule:
     """Quy tắc quyết định trên đặc trưng. Ngưỡng mặc định = suy ra từ hằng số trong controls.py."""
-    roll_thr_deg: float = 15.0   # |roll| > ngưỡng -> rẽ   (controls: bank = roll/40°)
-    flap_v0: float = 1.0         # S/giây
-    flap_spread: float = 1.8
+    roll_thr_deg: float = 15.0   # |roll| > ngưỡng -> rẽ   (controls: bank = (|roll|-4°)/26°)
+    flap_v0: float = 0.5         # S/giây
+    flap_spread: float = 1.5
     dive_spread: float = 1.6     # dive>0.5 <=> spread<1.6 khi below>=0.5
     dive_below: float = 0.5
 
@@ -69,7 +69,8 @@ def flap_window(pre, v0, spread_thr):
     key = (round(v0, 3), round(spread_thr, 3))
     if key not in pre["_flap_cache"]:
         F = pre["F"]
-        f = flap_track(pre["v"], F["spread"], F["sh_ok"], F["tips_ok"], v0=v0, spread_thr=spread_thr)
+        f = flap_track(pre["v"], F["spread"], F["sh_ok"], F["tips_ok"], pre["t"], v0=v0, v1=v0 + 2.5,
+                       spread_thr=spread_thr)
         pre["_flap_cache"][key] = np.nan_to_num(roll_agg(f, pre["t"], pre["win"], "max", 1))
     return pre["_flap_cache"][key]
 

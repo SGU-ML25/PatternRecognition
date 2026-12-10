@@ -60,6 +60,17 @@ Sửa notebook: sửa `kaggle/skypose_train_kaggle.py` rồi chạy `python kagg
 SKYPOSE_CKPT=checkpoints/resnet18/best.pt .venv/bin/uvicorn server.app:app --port 8765
 ```
 
+Chế độ điều khiển (biến môi trường `SKYPOSE_CONTROL`):
+
+| Giá trị | Rẽ / bổ nhào | Vỗ cánh |
+|---|---|---|
+| `formula` | công thức hình học (`server/controls.py`) | công thức |
+| `hybrid` (mặc định nếu có bộ phân loại) | công thức | bộ phân loại hành động |
+| `model` | bộ phân loại (giá trị rời rạc) | bộ phân loại |
+
+Bộ phân loại: `checkpoints/action/action_clf.joblib` (train bằng `scripts/train_action.py`, đổi bằng
+`SKYPOSE_ACTION_CKPT`); không có file thì server tự dùng `formula`. Lớp hiện tại hiện ở dòng FPS trong game.
+
 - Game: <http://localhost:8765/> (webcam cần `localhost` hoặc HTTPS)
 - API docs (Swagger): <http://localhost:8765/docs>
 

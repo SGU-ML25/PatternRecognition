@@ -167,7 +167,7 @@ def main():
     out = Path(args.out); out.mkdir(parents=True, exist_ok=True)
     (out / "results.json").write_text(json.dumps(results, indent=2, ensure_ascii=False), encoding="utf-8")
     md = ["| win (s) | model | macro-F1 (LOSO) | acc | " + " | ".join(f"F1 {c}" for c in CLASSES) + " | 1m→2m | 2m→1m | train (s) |",
-          "|" + "---|" * (9 + len(CLASSES) - 4)]
+          "|" + "---|" * (7 + len(CLASSES))]
     for r in sorted(results, key=lambda r: -r["macro_f1"]):
         nf = r["near_far"] or {}
         md.append(f"| {r['win']:.1f} | {r['model']} | {r['macro_f1']:.3f} | {r['acc']:.3f} | "

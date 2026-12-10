@@ -50,8 +50,8 @@ def frame_features(kp, conf_thr=0.3):
     }
 
 
-def flap_velocity(F, t, maxlen=8):
-    """v = -d(elev)/dt (S/giây, >0 khi tay đi xuống) trên 8 mẫu gần nhất — như deque trong controls.py."""
+def flap_velocity(F, t, win=0.2, min_span=0.05):
+    """v = -d(elev)/dt (S/giây, >0 khi tay đi xuống) trên cửa sổ `win` giây gần nhất — như controls.py."""
     elev, sh_ok, tips_ok = F["elev"], F["sh_ok"], F["tips_ok"]
     v = np.full(len(t), np.nan)
     hist = []
@@ -62,42 +62,51 @@ def flap_velocity(F, t, maxlen=8):
         if not tips_ok[i]:
             continue
         hist.append(i)
-        hist = hist[-maxlen:]
-        if len(hist) >= 3:
-            j = hist[0]
-            v[i] = -(elev[i] - elev[j]) / max(t[i] - t[j], 1e-3)
+        while len(hist) > 2 and t[i] - t[hist[1]] >= win:
+            hist.pop(0)
+        j = hist[0]
+        if t[i] - t[j] >= min_span:
+            v[i] = -(elev[i] - elev[j]) / (t[i] - t[j])
     return v
 
 
 @dataclass
 class ControlParams:
     """Các hằng số trong controls.py (mặc định = giá trị đang dùng)."""
-    bank_full_deg: float = 40.0
-    flap_v0: float = 1.0
-    flap_scale: float = 4.0
-    flap_spread: float = 1.8
-    flap_decay: float = 0.85
+    bank_full_deg: float = 30.0
+    bank_dead_deg: float = 4.0
+    flap_v0: float = 0.5
+    flap_v1: float = 3.0
+    flap_spread: float = 1.5
+    flap_hold: float = 0.35
     dive_spread0: float = 2.2
     dive_range: float = 1.2
     dive_below: float = 0.5
 
 
-def flap_track(v, spread, sh_ok, tips_ok, v0=1.0, scale=4.0, spread_thr=1.8, decay=0.85):
-    """Chuỗi `flap` (0..1) có giữ xung lực: flap = max(target, flap*decay)."""
+def flap_track(v, spread, sh_ok, tips_ok, t, v0=0.5, v1=3.0, spread_thr=1.5, hold=0.35):
+    """Chuỗi `flap` (0..1) có giữ xung lực: flap = max(target, flap * exp(-dt/hold))."""
     out = np.zeros(len(v))
     flap = 0.0
     for i in range(len(v)):
-        if not sh_ok[i]:
-            flap *= 0.8
-            continue
-        if not tips_ok[i]:
+        if i:
+            flap *= np.exp(-max(t[i] - t[i - 1], 0.0) / hold)
+        if not (sh_ok[i] and tips_ok[i]):
             continue
         tgt = 0.0
         if not np.isnan(v[i]) and spread[i] > spread_thr:
-            tgt = min(1.0, max(0.0, (v[i] - v0) / scale))
-        flap = max(tgt, flap * decay)
+            tgt = min(1.0, max(0.0, (v[i] - v0) / (v1 - v0)))
+        flap = max(tgt, flap)
         out[i] = flap
     return out
+
+
+def bank_score(roll, p=None):
+    """roll (rad) -> bank [-1, 1] với vùng chết, như controls.py."""
+    p = p or ControlParams()
+    dead, full = np.radians(p.bank_dead_deg), np.radians(p.bank_full_deg)
+    r = np.nan_to_num(roll)
+    return np.clip(np.sign(r) * np.maximum(np.abs(r) - dead, 0) / (full - dead), -1, 1)
 
 
 def dive_score(spread, below, p=ControlParams()):
@@ -110,9 +119,9 @@ def controls_replay(F, t, p=ControlParams(), v=None):
     v = flap_velocity(F, t) if v is None else v
     z = lambda x: np.nan_to_num(x)  # noqa: E731
     return {
-        "bank": np.clip(z(F["roll"]) / np.radians(p.bank_full_deg), -1, 1),
-        "flap": flap_track(v, F["spread"], F["sh_ok"], F["tips_ok"], p.flap_v0, p.flap_scale,
-                           p.flap_spread, p.flap_decay),
+        "bank": bank_score(F["roll"], p),
+        "flap": flap_track(v, F["spread"], F["sh_ok"], F["tips_ok"], t, p.flap_v0, p.flap_v1,
+                           p.flap_spread, p.flap_hold),
         "dive": dive_score(F["spread"], F["below"], p),
         "spread": z(F["spread"]), "arms_up": z(F["elev"]),
     }
