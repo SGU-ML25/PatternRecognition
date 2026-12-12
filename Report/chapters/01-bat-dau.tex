@@ -1,0 +1,150 @@
+\chapter{Bắt đầu}
+\label{ch:bat-dau}
+
+\section{Cài đặt}
+
+Mẫu biên dịch bằng \textbf{XeLaTeX} (hỗ trợ Unicode và font hệ thống, gõ tiếng Việt trực tiếp không cần gói
+\texttt{vntex}) qua công cụ \textbf{latexmk} (tự chạy lại đủ số lần, tự gọi \texttt{biber} cho tài liệu tham
+khảo).
+
+\begin{table}[H]
+  \centering
+  \small
+  \begin{tabularx}{\textwidth}{l X}
+    \toprule
+    \textbf{Thành phần} & \textbf{Cài đặt} \\
+    \midrule
+    TeX Live & Fedora: \texttt{sudo dnf install texlive-scheme-medium texlive-xetex latexmk biber}; \newline
+               Ubuntu: \texttt{sudo apt install texlive-xetex texlive-lang-other latexmk biber}; \newline
+               Windows: cài MiKTeX hoặc TeX Live, tick tự cài gói còn thiếu \\
+    Font & Times New Roman, Arial, Courier New (gói \texttt{msttcore-fonts}); không có thì đổi sang
+           Liberation Serif trong \texttt{config/preamble.tex} \\
+    VS Code & Extension \textbf{LaTeX Workshop} (James Yu): lưu file là tự build, Ctrl+Alt+V mở PDF,
+              Ctrl+click trong PDF nhảy về dòng mã (SyncTeX) \\
+    \bottomrule
+  \end{tabularx}
+  \caption{Phần mềm cần cài.}
+  \label{tab:cai-dat}
+\end{table}
+
+\section{Biên dịch}
+
+Đứng trong thư mục mẫu, chạy:
+
+\begin{lstlisting}[language=bash, numbers=none, caption={Biên dịch từ dòng lệnh.}]
+latexmk              # build một lần, PDF ở build/main.pdf
+latexmk -pvc         # build lại mỗi khi lưu file (xem trước liên tục)
+latexmk -c           # xoá file trung gian, giữ PDF
+\end{lstlisting}
+
+Mọi thiết lập nằm trong \texttt{latexmkrc}: dùng \texttt{xelatex}, đưa file trung gian và PDF vào
+\texttt{build/} để thư mục gốc gọn gàng. Thư mục \texttt{build/} đã có trong \texttt{.gitignore}.
+
+\subsection{Đặt tên file PDF}
+
+PDF luôn được build ra \texttt{build/main.pdf}: giữ tên \texttt{main} để VS Code mở xem và SyncTeX nhảy
+dòng được. Sau mỗi lần build, \texttt{latexmkrc} chép PDF này thành một file có tên đẹp, đặt cạnh
+\texttt{main.tex}. Tên lấy từ dòng sau trong \texttt{config/metadata.tex}:
+
+\begin{lstlisting}[style=latex, caption={Khai báo tên file PDF.}]
+\newcommand{\TenFilePDF}{Nhóm 08 - Tên đề tài - TTNTNC}   % -> "Nhóm 08 - Tên đề tài - TTNTNC.pdf"
+\end{lstlisting}
+
+\begin{itemize}
+  \item Chỉ viết chữ thường, không dùng lệnh LaTeX: \texttt{latexmkrc} đọc thẳng dòng này bằng biểu thức
+        chính quy. Các ký tự cấm trong tên file (\texttt{/ \textbackslash{} : * ? " < > |}) tự đổi thành
+        \texttt{-}.
+  \item Để trống \verb|\newcommand{\TenFilePDF}{}| thì không chép.
+  \item File chỉ được chép lại khi PDF trong \texttt{build/} mới hơn; log in dòng
+        \texttt{Latexmk: đã chép PDF thành '\ldots'}.
+  \item PDF ở thư mục gốc bị \texttt{.gitignore} chặn (dòng \texttt{/*.pdf}); xoá dòng đó nếu muốn commit
+        bản PDF nộp.
+\end{itemize}
+
+\subsection{Bản nháp và bản nộp}
+
+Trong \texttt{config/metadata.tex}:
+
+\begin{lstlisting}[style=latex, caption={Công tắc bản nháp / bản nộp.}]
+\BanNopfalse     % bản nháp: dấu mờ "BẢN NHÁP", hiện \goiy và \chualam
+\BanNoptrue      % bản nộp: không dấu mờ; còn sót \goiy / \chualam thì build báo lỗi
+\end{lstlisting}
+
+Ở bản nộp, mỗi \cmd{goiy} hoặc \cmd{chualam} còn sót sinh một lỗi \texttt{Package baocao Error} chỉ đúng file
+và dòng --- không thể vô tình nộp bản còn gợi ý. \cmd{chuatrienkhai} vẫn được phép vì đó là nội dung hợp lệ
+(khai báo trung thực phần chưa làm).
+
+\subsection{Font}
+
+\texttt{preamble.tex} tự chọn font đầu tiên có trên máy: Times New Roman $\to$ Liberation Serif (cùng kích
+thước) $\to$ TeX Gyre Termes (có trên Overleaf) $\to$ Latin Modern. Không phải sửa gì khi đổi máy; font
+thực sự được dùng in trong \texttt{build/main.log}, dòng \texttt{Font chính:}. Bản nộp nên build trên máy có
+Times New Roman.
+
+\section{Cấu trúc thư mục}
+
+\begin{lstlisting}[language={}, numbers=none, columns=fixed, caption={Cấu trúc thư mục mẫu.}]
+report/
+├── main.tex           file gốc: thứ tự chương, phụ lục
+├── latexmkrc           cấu hình build (XeLaTeX, build/)
+├── references.bib     tài liệu tham khảo (BibTeX)
+├── config/
+│   ├── metadata.tex   đề tài, nhóm, GVHD  <- sửa đầu tiên
+│   ├── preamble.tex   gói, font, cỡ chữ, lề
+│   └── macros.tex     lệnh riêng, header, kiểu mã
+├── frontmatter/       bìa, nhận xét GV, cảm ơn, viết tắt, mở đầu
+├── chapters/          mỗi chương một file
+├── appendices/        mỗi phụ lục một file
+├── figures/           ảnh (PNG, JPG, PDF)
+├── code/              mã nguồn chèn bằng \lstinputlisting
+└── scripts/           script sinh hình (tái lập được)
+\end{lstlisting}
+
+\section{Thêm một chương mới}
+
+\begin{enumerate}
+  \item Tạo \texttt{chapters/08-ten-chuong.tex}, dòng đầu là \verb|\chapter{Tên chương}| và
+        một \verb|\label{ch:ten-chuong}|.
+  \item Thêm vào \texttt{main.tex}, đúng vị trí, dòng
+        \cmd{include\{chapters/08-ten-chuong\}}.
+  \item Khi chỉ muốn build chương đang viết cho nhanh, bỏ dấu \texttt{\%} ở dòng
+        \cmd{includeonly\{...\}} trong \texttt{main.tex}. Số trang và tham chiếu của các chương khác vẫn được giữ.
+\end{enumerate}
+
+\begin{lstlisting}[style=latex, caption={Khung một chương.}]
+\chapter{Phân tích và thiết kế}
+\label{ch:thiet-ke}
+
+\section{Mô tả bài toán}
+\goiy{viết gì ở mục này}           % gợi ý màu xám, xoá khi viết xong
+
+\subsection{Yêu cầu chức năng}
+Nội dung ...
+\end{lstlisting}
+
+\section{Các lệnh riêng của mẫu}
+
+\begin{table}[H]
+  \centering
+  \small
+  \begin{tabularx}{\textwidth}{l X}
+    \toprule
+    \textbf{Lệnh} & \textbf{Tác dụng} \\
+    \midrule
+    \cmd{goiy\{...\}} & Gợi ý nội dung cần viết, chữ xám nghiêng (dùng khi dựng sườn bài) \\
+    \cmd{chualam\{...\}} & Ghi chú ngắn ``Chưa làm --- \ldots'' trong đoạn văn \\
+    \cmd{chuatrienkhai\{...\}} & Khung vàng đánh dấu phần chưa triển khai \\
+    \cmd{logo\{width=...\}} & Chèn logo trường, tự bỏ qua nếu thiếu file \\
+    \cmd{cmd\{...\}} & In tên lệnh LaTeX trong bảng (nơi không dùng được \cmd{verb}) \\
+    \cmd{TenDeTai}, \cmd{TenMonHoc}, \ldots & Thông tin đề tài lấy từ \texttt{metadata.tex} \\
+    \bottomrule
+  \end{tabularx}
+  \caption{Lệnh tự định nghĩa trong \texttt{config/macros.tex}.}
+  \label{tab:lenh-rieng}
+\end{table}
+
+Kết quả của ba lệnh đầu:
+
+% \goiy{ví dụ một gợi ý nội dung}
+% Một đoạn văn có ghi chú \chualam{bổ sung số liệu ở tuần 6}.
+\chuatrienkhai{Chức năng xuất báo cáo PDF sẽ làm ở giai đoạn 2.}

@@ -9,7 +9,7 @@ import torch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "training"))
-from model import PoseNet  # noqa: E402
+from model import PoseNet, reparameterize  # noqa: E402
 from pose_utils import (FLIP_INDEX, INPUT_SIZE, KEYPOINTS, decode_heatmaps,  # noqa: E402
                         heatmap_to_input, square_affine, to_tensor_input)
 
@@ -52,7 +52,7 @@ class PoseEngine:
                      "device": self.device, "flip_test": flip}
         self.model = PoseNet(ck["backbone"], pretrained=False)
         self.model.load_state_dict(ck["model"])
-        self.model.eval().to(self.device)
+        reparameterize(self.model.eval()).to(self.device)
         self.half = self.device == "cuda"
         if self.half:
             self.model.half().to(memory_format=torch.channels_last)

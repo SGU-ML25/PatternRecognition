@@ -1,0 +1,46 @@
+% Biên dịch: latexmk (XeLaTeX), xem latexmkrc. Trong VS Code: lưu file để tự build.
+\documentclass[12pt,a4paper]{report}
+
+\input{config/preamble}
+
+\title{\TenDeTai}
+\author{}
+\date{}
+
+% Chỉ biên dịch chương đang viết cho nhanh: bỏ dấu % ở dòng dưới và sửa danh sách.
+%\includeonly{chapters/du-lieu}
+
+\begin{document}
+
+\input{frontmatter/cover}
+
+% Thứ tự phần đầu theo quy ước báo cáo ở trường; bỏ dòng nào môn không yêu cầu.
+\pagenumbering{roman}
+\input{frontmatter/nhan-xet-gv}
+\input{frontmatter/loi-cam-on}
+{\linespread{1}\selectfont
+  \tableofcontents
+  \listoffigures
+  \listoftables
+  }
+\input{frontmatter/tu-viet-tat}
+\clearpage
+\pagenumbering{arabic}
+
+\input{frontmatter/loi-mo-dau}
+
+\include{chapters/gioi-thieu}
+\include{chapters/co-so-ly-thuyet}
+\include{chapters/du-lieu}
+\include{chapters/huan-luyen}
+\include{chapters/dieu-khien}
+\include{chapters/he-thong}
+\include{chapters/thuc-nghiem}
+\include{chapters/ket-luan}
+
+\printbibliography[heading=bibintoc, title={Tài liệu tham khảo}]
+
+\appendix
+\include{appendices/chay-he-thong}
+
+\end{document}

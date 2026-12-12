@@ -1,0 +1,71 @@
+\chapter{Mẹo và lỗi thường gặp}
+\label{ch:meo}
+
+\section{Đọc thông báo lỗi}
+
+Lỗi nằm trong \texttt{build/main.log}; dòng bắt đầu bằng \texttt{!} hoặc có dạng
+\texttt{./chapters/xx.tex:12: ...} chỉ thẳng file và dòng. Trong VS Code, tab \emph{Problems} liệt kê sẵn.
+Sửa \textbf{lỗi đầu tiên} trước --- các lỗi sau thường là hệ quả của nó.
+
+\begin{table}[H]
+  \centering
+  \small
+  \begin{tabularx}{\textwidth}{>{\hsize=0.8\hsize}X >{\hsize=1.2\hsize}X}
+    \toprule
+    \textbf{Thông báo / hiện tượng} & \textbf{Nguyên nhân và cách sửa} \\
+    \midrule
+    \texttt{Missing \$ inserted} & Có \texttt{\_} hoặc \texttt{\^{}} ngoài môi trường toán (thường ở tên file,
+      tên biến). Viết \texttt{\textbackslash\_} hoặc đặt trong \cmd{verb} \\
+    \texttt{Undefined control sequence} & Gõ sai tên lệnh, hoặc dùng lệnh của gói chưa nạp. Dòng báo lỗi chỉ
+      đúng lệnh hỏng \\
+    \texttt{IntCalcError:DivisionByZero} khi có toán trong tiêu đề & Công thức trong \cmd{section} làm hỏng
+      bookmark PDF. Gõ thẳng ký tự Unicode (×, ≤, α), hoặc bọc bằng \cmd{texorpdfstring}
+      \texttt{\{\$...\$\}\{chữ thường\}} \\
+    \texttt{File `xxx.sty' not found} & Thiếu gói. TeX Live: \texttt{tlmgr install xxx} hoặc cài gói
+      \texttt{texlive-xxx} của hệ điều hành \\
+    \texttt{Font "Times New Roman" not found} & Chưa cài font; cài \texttt{msttcore-fonts} hoặc đổi
+      \cmd{setmainfont} sang Liberation Serif \\
+    \texttt{Runaway argument} / \texttt{File ended while scanning} & Thiếu ngoặc \texttt{\}} đóng hoặc thiếu
+      \cmd{end\{...\}} \\
+    Hiện \textbf{??} thay cho số & Nhãn sai chính tả hoặc chưa build lại đủ lần \\
+    Tài liệu tham khảo trống, \texttt{[khoa]} in đậm & \texttt{biber} chưa chạy hoặc lỗi; xem
+      \texttt{build/main.blg}. Xoá \texttt{build/} rồi build lại \\
+    Chữ tiếng Việt bị đảo trong đoạn mã & Đã sửa sẵn trong \texttt{macros.tex}; đừng xoá đoạn
+      \cmd{lst@VNletters} \\
+    Hình nhảy lung tung & Dùng \texttt{[H]}, hoặc chấp nhận \texttt{[htbp]} và gọi hình bằng số \\
+    \texttt{Overfull \textbackslash hbox} & Dòng tràn lề, thường do URL hoặc từ dài; thêm \cmd{allowbreak}
+      hoặc viết lại câu. Là cảnh báo, không phải lỗi \\
+    \bottomrule
+  \end{tabularx}
+  \caption{Lỗi thường gặp.}
+  \label{tab:loi}
+\end{table}
+
+\section{Mẹo làm việc}
+
+\begin{itemize}
+  \item \textbf{Mỗi câu một dòng} trong mã nguồn: \texttt{git diff} chỉ đúng câu đã sửa, làm việc nhóm dễ
+        trộn hơn. Dòng trống mới tách đoạn nên không ảnh hưởng PDF.
+  \item \textbf{Build từng chương} bằng \cmd{includeonly} khi báo cáo dài.
+  \item \textbf{SyncTeX}: Ctrl+click trong PDF (VS Code) nhảy tới dòng mã tương ứng, và ngược lại
+        Ctrl+Alt+J.
+  \item \textbf{Số liệu, bảng, hình sinh từ script} --- không chép tay; khi chạy lại thí nghiệm chỉ cần build
+        lại báo cáo.
+  \item \textbf{Chú thích} bằng \texttt{\%} để ghi nguồn số liệu, việc cần làm (\texttt{\% TODO}); không hiện
+        trong PDF.
+  \item \textbf{Không commit} thư mục \texttt{build/} (đã có \texttt{.gitignore}).
+  \item \textbf{Overleaf}: nén thư mục thành ZIP rồi \emph{New Project $\to$ Upload Project}; đổi compiler sang
+        XeLaTeX trong Menu. Overleaf không có Times New Roman, đổi font sang \texttt{TeX Gyre Termes}.
+\end{itemize}
+
+\section{Trang ngang cho bảng hoặc hình rất rộng}
+
+Dùng gói \texttt{pdflscape} (cần cài thêm) với môi trường \texttt{landscape}; hoặc xoay riêng nội dung bằng
+\verb|\rotatebox{90}{...}| của \texttt{graphicx} (có sẵn):
+
+\begin{figure}[H]
+  \centering
+  \rotatebox{90}{\includegraphics[height=0.35\textwidth]{vi-du-phan-tan}}
+  \caption{Ảnh xoay 90° bằng \cmd{rotatebox}.}
+  \label{fig:xoay}
+\end{figure}

@@ -1,0 +1,5 @@
+\begin{lstlisting}[language=Python, caption={Chọn nước ngẫu nhiên.}, label={lst:random}]
+def select_action(self, game):
+    # chọn đều trong các nước hợp lệ
+    return self.rng.choice(game.legal_actions())
+\end{lstlisting}

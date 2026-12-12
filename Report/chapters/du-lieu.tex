@@ -1,0 +1,178 @@
+\chapter{Dữ liệu và tiền xử lý}
+\label{ch:du-lieu}
+
+\section{COCO-Keypoints 2017}
+Bộ dữ liệu COCO~\cite{lin2014coco} gán 17 khớp cho người: mũi, mắt, tai, vai, khuỷu, cổ tay, hông, gối, cổ chân.
+Mỗi khớp có toạ độ và cờ hiển thị $v$: $0$ là không gán, $1$ là có gán nhưng bị che, $2$ là nhìn thấy.
+Loss và độ đo chỉ tính các khớp có $v > 0$.
+
+\begin{table}[H]
+  \centering
+  \caption{Lọc mẫu và số lượng sau khi lọc}
+  \label{tab:du-lieu}
+  \begin{tabularx}{\textwidth}{l X r}
+    \toprule
+    \textbf{Tập} & \textbf{Điều kiện giữ một người} & \textbf{Số mẫu} \\
+    \midrule
+    Train & không phải vùng đám đông, từ 5 khớp được gán, bbox từ $48\times48$ pixel & 127.392 \\
+    Val   & không phải vùng đám đông, từ 1 khớp được gán (2.346 ảnh) & 6.352 \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+Tập val giữ cả những người chỉ có một khớp để đánh giá đúng chuẩn COCO; tập train lọc chặt hơn để bỏ mẫu nhiễu.
+
+\section{Thống kê dữ liệu}
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{thong-ke-khop.png}
+  \caption{Tỉ lệ người có gán từng khớp sau khi lọc}
+  \label{fig:thong-ke}
+\end{figure}
+
+Trung bình mỗi người trong tập train có 12,0 khớp được gán (val: 10,7).
+Vai được gán nhiều nhất (khoảng 94\% ở train), cổ chân ít nhất (53,5\%), phần lớn do khung hình cắt mất chân hoặc
+bị che.
+Có 31,5\% mẫu train không có khớp gối hay cổ chân nào, tức là chỉ thấy nửa thân trên, giống hoàn cảnh webcam.
+Các khớp điều khiển (vai, khuỷu, cổ tay, hông) đều được gán trên 69\% số người.
+
+\section{Từ ảnh gốc đến đầu vào model}
+Cả ba model dùng chung một quy trình, nhờ đó kết quả so sánh được với nhau (hình~\ref{fig:tien-xu-ly}).
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{tien-xu-ly.png}
+  \caption{Các bước tiền xử lý trên một mẫu của val2017. Phép xoay ở ảnh (3) được chọn cố định để minh hoạ.}
+  \label{fig:tien-xu-ly}
+\end{figure}
+
+\subsection{Cắt từng người}
+Với bbox $(x, y, w, h)$, lấy tâm $c = (x + w/2,\ y + h/2)$ và cạnh $d = 1{,}5 \cdot \max(w, h)$.
+Vùng vuông này được đưa về $320\times320$ bằng phép biến đổi
+\begin{equation}
+  p' = \frac{320}{d}\,(p - c) + (160, 160),
+\end{equation}
+phần ngoài ảnh tô đen, lưu JPEG chất lượng 92. Toạ độ khớp được biến đổi bằng cùng công thức.
+Khi thu nhỏ dùng nội suy diện tích, khi phóng to dùng nội suy tuyến tính.
+Bước này chạy một lần (\texttt{training/prepare\_data.py}) và giảm mạnh lượng dữ liệu phải đọc khi huấn luyện.
+
+\subsection{Tăng cường dữ liệu}
+\begin{table}[H]
+  \centering
+  \caption{Các phép tăng cường, chỉ áp dụng khi huấn luyện}
+  \label{tab:aug}
+  \begin{tabularx}{\textwidth}{l l X}
+    \toprule
+    \textbf{Phép biến đổi} & \textbf{Mức độ} & \textbf{Mục đích} \\
+    \midrule
+    Chỉ lấy nửa người trên & 40\%, khi có từ 4 khớp thân trên & giống khung hình webcam \\
+    Phóng to, thu nhỏ & $\times 0{,}7$ đến $\times 1{,}35$ & đứng xa hoặc gần \\
+    Dịch tâm & $\pm 10\%$ & người lệch khỏi giữa khung \\
+    Xoay & $\pm 30^\circ$, xác suất 60\% & người nghiêng \\
+    Lật ngang, đổi trái--phải & 50\% & thêm dữ liệu \\
+    Tương phản & $\times 0{,}6$ đến $\times 1{,}4$ & ánh sáng khác nhau \\
+    Độ sáng & $\pm 30$ mức & ánh sáng khác nhau \\
+    Độ bão hoà màu & $\times 0{,}5$ đến $\times 1{,}5$, xác suất 50\% & camera khác nhau \\
+    Che một mảng $20$--$90$ px & 30\% & bị che khuất \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+Các phép hình học (cắt, phóng, dịch, xoay, lật) được gộp vào một ma trận affine $2\times3$ duy nhất, nên ảnh chỉ bị
+nội suy một lần khi đưa về $256\times256$; nhãn được biến đổi bằng đúng ma trận đó.
+Khi lật ngang, chỉ số khớp trái và phải phải được hoán đổi, nếu không model sẽ học sai khái niệm trái--phải.
+Khi đánh giá không tăng cường, chỉ cắt giữa với cạnh bằng 1,25 lần cạnh lớn của bbox.
+
+\subsection{Chuẩn hoá}
+Ảnh đổi từ BGR sang RGB, sắp thành tensor $3\times256\times256$, sau đó
+\begin{equation}
+  x' = \frac{x/255 - \mu}{s}, \quad \mu = (0{,}485;\ 0{,}456;\ 0{,}406),\ s = (0{,}229;\ 0{,}224;\ 0{,}225).
+\end{equation}
+Dữ liệu được giữ ở dạng số nguyên 8 bit cho đến khi lên GPU, nhẹ hơn 4 lần so với số thực 32 bit.
+
+\subsection{Sinh nhãn}
+Toạ độ khớp chia 4 để đưa về lưới $64\times64$, rồi vẽ đốm Gauss theo công thức~\ref{eq:gauss}.
+Khớp không được gán, hoặc nằm ngoài lưới quá $3\sigma$, có trọng số $w_k = 0$.
+
+\begin{algorithm}[H]
+  \caption{Tạo một mẫu huấn luyện}
+  \begin{algorithmic}[1]
+    \REQUIRE ảnh cắt $320\times320$, nhãn 17 khớp
+    \ENSURE ảnh $256\times256$, 17 heatmap, trọng số $w$
+    \STATE chọn tâm và cạnh vùng cắt (cả người, hoặc nửa trên với xác suất 0,4)
+    \STATE chọn ngẫu nhiên hệ số phóng, độ dịch, góc xoay, lật
+    \STATE dựng ma trận affine $M$; biến đổi ảnh và toạ độ khớp bằng $M$
+    \IF{có lật}
+      \STATE hoán đổi chỉ số khớp trái và phải
+    \ENDIF
+    \STATE đổi tương phản, độ sáng, bão hoà; che ngẫu nhiên
+    \STATE sinh heatmap và trọng số $w$
+    \RETURN ảnh, heatmap, $w$
+  \end{algorithmic}
+\end{algorithm}
+
+\section{Khác biệt giữa COCO và webcam}
+\begin{table}[H]
+  \centering
+  \caption{Khoảng cách miền giữa dữ liệu huấn luyện và lúc sử dụng}
+  \label{tab:domain}
+  \begin{tabularx}{\textwidth}{l X X}
+    \toprule
+    \textbf{Yếu tố} & \textbf{COCO} & \textbf{Webcam khi chơi} \\
+    \midrule
+    Số người & thường nhiều người & một người \\
+    Phần cơ thể & toàn thân hoặc bất kỳ & chủ yếu thân trên, tay dang rộng \\
+    Vùng cắt & từ bbox của nhãn & từ khớp của khung trước \\
+    Chất lượng ảnh & ảnh tĩnh đa dạng & nhoè do chuyển động, thiếu sáng \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+Phép lấy nửa người trên và che ngẫu nhiên nhằm thu hẹp khoảng cách này.
+
+\chuatrienkhai{Chưa có thí nghiệm bỏ từng phép tăng cường (ablation), nên chưa chứng minh được đóng góp của mỗi phép.
+Cũng chưa đo độ chính xác trên ảnh webcam có nhãn.}
+
+\section{Dữ liệu webcam tự quay}
+\label{sec:du-lieu-webcam}
+Để đánh giá phần điều khiển, nhóm tự quay dữ liệu bằng \texttt{scripts/record\_session.py}.
+Script chạy đúng pipeline của trò chơi (cắt khung 3:4, cạnh dài 480 pixel, JPEG chất lượng 80, không lật gương) và
+lưu cả khớp thô lẫn khớp sau lọc.
+Màn hình nhắc từng động tác theo lịch; 2 giây chuẩn bị trước mỗi đoạn được đánh dấu bỏ qua để không dính đoạn
+chuyển tiếp.
+
+\begin{table}[H]
+  \centering
+  \caption{Năm lớp động tác}
+  \label{tab:lop}
+  \begin{tabularx}{\textwidth}{l X}
+    \toprule
+    \textbf{Nhãn} & \textbf{Động tác} \\
+    \midrule
+    \texttt{idle} & dang ngang hai tay, giữ thẳng (tư thế lượn) \\
+    \texttt{left} & hạ tay trái, nâng tay phải \\
+    \texttt{right} & hạ tay phải, nâng tay trái \\
+    \texttt{flap} & dang tay rồi vẫy mạnh xuống nhiều lần \\
+    \texttt{dive} & khép hai tay sát người, hạ thấp \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\begin{table}[H]
+  \centering
+  \caption{Các lần quay (chỉ một người, mỗi lần 180 giây)}
+  \label{tab:session}
+  \begin{tabular}{c c r r}
+    \toprule
+    \textbf{Lần quay} & \textbf{Khoảng cách} & \textbf{Số khung} & \textbf{FPS trung bình} \\
+    \midrule
+    1 & 1 m & 647 & 3,6 \\
+    2 & 1 m & 814 & 4,5 \\
+    3 & 1 m & 851 & 4,7 \\
+    4 & 2 m & 989 & 5,5 \\
+    5 & 2 m & 936 & 5,2 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Tổng cộng 4.237 khung, trong đó khoảng một phần tư thuộc đoạn bỏ qua.
+Tốc độ khi quay thấp (model chạy trên CPU) là một hạn chế quan trọng, được bàn ở chương~\ref{ch:thuc-nghiem}.

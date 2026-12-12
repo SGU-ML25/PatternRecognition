@@ -1,0 +1,61 @@
+\chapter{Các bảng mẫu cho báo cáo nhóm}
+\label{app:bang-mau}
+
+Hai bảng hay bắt buộc trong báo cáo đồ án; chép sang phụ lục của báo cáo thật và điền.
+
+\section{Nhật ký công việc theo tuần}
+
+\begin{table}[H]
+  \centering
+  \small
+  \begin{tabularx}{\textwidth}{p{1.7cm} >{\hsize=1.1\hsize}X p{2.4cm} >{\hsize=0.9\hsize}X}
+    \toprule
+    \textbf{Tuần} & \textbf{Công việc đã làm} & \textbf{Người làm} & \textbf{Khó khăn / kết quả} \\
+    \midrule
+    1 \newline (dd--dd/mm) & Lập nhóm, chọn đề tài, khởi tạo repo (PR \#1) & Thành viên 1 & \\
+    2 & & & \\
+    3 & & & \\
+    \bottomrule
+  \end{tabularx}
+  \caption{Nhật ký công việc theo tuần, lập từ \texttt{git log}.}
+  \label{tab:nhat-ky-mau}
+\end{table}
+
+\section{Phân công và tỷ lệ đóng góp}
+
+\begin{table}[H]
+  \centering
+  \small
+  \begin{tabularx}{\textwidth}{l X c c}
+    \toprule
+    \textbf{Thành viên} & \textbf{Phụ trách} & \textbf{Số commit} & \textbf{Đóng góp} \\
+    \midrule
+    Thành viên 1 & & & \% \\
+    Thành viên 2 & & & \% \\
+    Thành viên 3 & & & \% \\
+    Thành viên 4 & & & \% \\
+    \midrule
+    \textbf{Tổng} & & & 100\% \\
+    \bottomrule
+  \end{tabularx}
+  \caption{Phân công và tỷ lệ đóng góp.}
+  \label{tab:phan-cong-mau}
+\end{table}
+
+Số commit mỗi người: \texttt{git shortlog -sn --no-merges}.
+
+\section{Khai báo sử dụng công cụ AI}
+
+\begin{table}[H]
+  \centering
+  \small
+  \begin{tabularx}{\textwidth}{l X X}
+    \toprule
+    \textbf{Công cụ} & \textbf{Dùng cho việc gì} & \textbf{Cách kiểm chứng} \\
+    \midrule
+    & & \\
+    \bottomrule
+  \end{tabularx}
+  \caption{Khai báo sử dụng công cụ AI.}
+  \label{tab:ai-mau}
+\end{table}

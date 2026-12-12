@@ -1,0 +1,228 @@
+\chapter{Bảng}
+\label{ch:bang}
+
+Mẫu dùng \texttt{booktabs} cho bảng kiểu sách: ba đường kẻ ngang \verb|\toprule|, \verb|\midrule|,
+\verb|\bottomrule|, \textbf{không kẻ dọc}. Chú thích bảng đặt \emph{trên} hoặc \emph{dưới} tuỳ quy định
+của khoa --- mẫu này đặt dưới, giống hình.
+
+\section{Bảng cơ bản}
+
+\begin{lstlisting}[style=latex, caption={Bảng cơ bản với booktabs.}]
+\begin{table}[H]
+  \centering
+  \begin{tabular}{l c r}          % l: trái, c: giữa, r: phải
+    \toprule
+    \textbf{Mô hình} & \textbf{Tham số} & \textbf{Độ chính xác (\%)} \\
+    \midrule
+    Hồi quy logistic  & 7\,850     & 92,1 \\
+    MLP 2 lớp         & 118\,282   & 97,8 \\
+    CNN               & 431\,080   & 99,2 \\
+    \bottomrule
+  \end{tabular}
+  \caption{Kết quả trên MNIST.}
+  \label{tab:co-ban}
+\end{table}
+\end{lstlisting}
+
+\begin{table}[H]
+  \centering
+  \begin{tabular}{l c r}
+    \toprule
+    \textbf{Mô hình} & \textbf{Tham số} & \textbf{Độ chính xác (\%)} \\
+    \midrule
+    Hồi quy logistic  & 7\,850     & 92,1 \\
+    MLP 2 lớp         & 118\,282   & 97,8 \\
+    CNN               & 431\,080   & 99,2 \\
+    \bottomrule
+  \end{tabular}
+  \caption{Kết quả trên MNIST.}
+  \label{tab:co-ban}
+\end{table}
+
+\section{Bảng chữ dài tự xuống dòng}
+
+Cột \texttt{X} của \texttt{tabularx} tự giãn cho vừa bề rộng trang và tự xuống dòng; trong ô dùng
+\verb|\newline| để ngắt dòng chủ động.
+
+\begin{lstlisting}[style=latex, caption={tabularx với cột X tự giãn.}]
+\begin{table}[H]
+  \centering
+  \small
+  \begin{tabularx}{\textwidth}{l X X}
+    \toprule
+    \textbf{Thuật toán} & \textbf{Ưu điểm} & \textbf{Nhược điểm} \\
+    \midrule
+    Alpha-Beta & Tối ưu trong độ sâu cho phép; ... & Cần hàm lượng giá tốt; ... \\
+    MCTS       & Không cần hàm lượng giá; ...      & Rollout ngẫu nhiên dễ bỏ sót ... \\
+    \bottomrule
+  \end{tabularx}
+  \caption{So sánh hai thuật toán tìm kiếm.}
+\end{table}
+\end{lstlisting}
+
+\begin{table}[H]
+  \centering
+  \small
+  \begin{tabularx}{\textwidth}{l X X}
+    \toprule
+    \textbf{Thuật toán} & \textbf{Ưu điểm} & \textbf{Nhược điểm} \\
+    \midrule
+    Alpha-Beta & Tối ưu trong độ sâu cho phép; cắt tỉa giảm mạnh số nút khi sắp xếp nước tốt &
+                 Cần hàm lượng giá tốt; chi phí tăng theo cấp số mũ với độ sâu \\
+    MCTS       & Không cần hàm lượng giá; dừng được bất cứ lúc nào (anytime) &
+                 Rollout ngẫu nhiên dễ bỏ sót đòn chiến thuật ngắn; cần nhiều mô phỏng \\
+    \bottomrule
+  \end{tabularx}
+  \caption{So sánh hai thuật toán tìm kiếm.}
+  \label{tab:tabularx}
+\end{table}
+
+\section{Gộp ô và tô màu}
+
+\verb|\multicolumn{n}{c}{...}| gộp $n$ cột; \verb|\cmidrule(lr){2-3}| kẻ đường ngắn dưới nhóm cột;
+\verb|\rowcolor| và \verb|\cellcolor| (gói \texttt{colortbl}) tô màu. Gộp hàng cần gói \texttt{multirow} (máy
+này chưa cài); thay bằng cách để trống các ô bên dưới như ví dụ.
+
+\begin{lstlisting}[style=latex, caption={Gộp cột, kẻ nhóm, tô màu.}]
+\begin{tabular}{l c c c c}
+  \toprule
+  & \multicolumn{2}{c}{\textbf{Chế độ A (1 s/nước)}} & \multicolumn{2}{c}{\textbf{Chế độ B (cố định)}} \\
+  \cmidrule(lr){2-3} \cmidrule(lr){4-5}
+  \textbf{Tác tử} & Score & p95 (ms) & Score & p95 (ms) \\
+  \midrule
+  Random     & 0,02 & 1   & 0,02 & 1 \\
+  \rowcolor{blue!8}
+  Alpha-Beta & 0,71 & 980 & \cellcolor{green!20}\textbf{0,74} & 2\,310 \\
+  MCTS       & 0,64 & 995 & 0,58 & 1\,450 \\
+  \bottomrule
+\end{tabular}
+\end{lstlisting}
+
+\begin{table}[H]
+  \centering
+  \begin{tabular}{l c c c c}
+    \toprule
+    & \multicolumn{2}{c}{\textbf{Chế độ A (1\,s/nước)}} & \multicolumn{2}{c}{\textbf{Chế độ B (cố định)}} \\
+    \cmidrule(lr){2-3} \cmidrule(lr){4-5}
+    \textbf{Tác tử} & Score & p95 (ms) & Score & p95 (ms) \\
+    \midrule
+    Random     & 0,02 & 1   & 0,02 & 1 \\
+    \rowcolor{blue!8}
+    Alpha-Beta & 0,71 & 980 & \cellcolor{green!20}\textbf{0,74} & 2\,310 \\
+    MCTS       & 0,64 & 995 & 0,58 & 1\,450 \\
+    \bottomrule
+  \end{tabular}
+  \caption{Gộp cột, kẻ nhóm cột, tô màu hàng và ô (số liệu minh hoạ).}
+  \label{tab:gop-o}
+\end{table}
+
+\section{Căn cột số theo dấu thập phân}
+
+Cột \texttt{S} của \texttt{siunitx} căn các số thẳng hàng theo dấu phẩy, tự định dạng dấu thập phân kiểu
+Việt Nam (đã đặt \texttt{output-decimal-marker=\{,\}}); trong văn bản dùng \verb|\num{1234.5}| $\to$
+\num{1234.5} và \verb|\SI{3.2}{\giga\byte}| $\to$ \SI{3.2}{\giga\byte}. Tiêu đề cột \texttt{S} phải bọc
+trong \verb|{...}|.
+
+\begin{lstlisting}[style=latex, caption={Cột số căn theo dấu thập phân.}]
+\begin{tabular}{l S[table-format=3.2] S[table-format=1.3]}
+  \toprule
+  {\textbf{Mô hình}} & {\textbf{Thời gian (ms)}} & {\textbf{Loss}} \\
+  \midrule
+  A & 12.5   & 0.412 \\
+  B & 103.25 & 0.08  \\
+  C & 7      & 1.2   \\
+  \bottomrule
+\end{tabular}
+\end{lstlisting}
+
+\begin{table}[H]
+  \centering
+  \begin{tabular}{l S[table-format=3.2] S[table-format=1.3]}
+    \toprule
+    {\textbf{Mô hình}} & {\textbf{Thời gian (ms)}} & {\textbf{Loss}} \\
+    \midrule
+    A & 12.5   & 0.412 \\
+    B & 103.25 & 0.08  \\
+    C & 7      & 1.2   \\
+    \bottomrule
+  \end{tabular}
+  \caption{Cột số căn theo dấu thập phân với \texttt{siunitx}.}
+  \label{tab:siunitx}
+\end{table}
+
+\section{Ma trận đối đầu}
+
+Bảng vuông, ô đường chéo để trống; tô màu ô theo giá trị giúp đọc nhanh hơn.
+
+\begin{table}[H]
+  \centering
+  \newcommand{\mau}[1]{\cellcolor{blue!\fpeval{round(#1*60)}}#1}
+  \begin{tabular}{l c c c c}
+    \toprule
+    \textbf{Hàng vs cột} & \textbf{Cấp 1} & \textbf{Cấp 2} & \textbf{Cấp 3} & \textbf{Cấp 4} \\
+    \midrule
+    Cấp 1 & ---      & \mau{0.03} & \mau{0.00} & \mau{0.01} \\
+    Cấp 2 & \mau{0.97} & ---      & \mau{0.22} & \mau{0.35} \\
+    Cấp 3 & \mau{1.00} & \mau{0.78} & ---      & \mau{0.61} \\
+    Cấp 4 & \mau{0.99} & \mau{0.65} & \mau{0.39} & ---      \\
+    \bottomrule
+  \end{tabular}
+  \caption{Score của tác tử hàng khi gặp tác tử cột (số liệu minh hoạ).}
+  \label{tab:ma-tran}
+\end{table}
+
+Ô màu đậm nhạt theo giá trị nhờ một lệnh khai báo ngay trong \texttt{table}:
+
+\begin{lstlisting}[style=latex]
+\newcommand{\mau}[1]{\cellcolor{blue!\fpeval{round(#1*60)}}#1}   % 0 -> trắng, 1 -> xanh 60%
+Cấp 2 & \mau{0.97} & --- & \mau{0.22} & \mau{0.35} \\
+\end{lstlisting}
+
+\section{Bảng dài nhiều trang}
+
+\texttt{longtable} tự ngắt sang trang mới và lặp lại dòng tiêu đề. Không đặt trong \texttt{table}.
+
+\begin{lstlisting}[style=latex, caption={Khung longtable.}]
+\begin{longtable}{c l r}
+  \caption{Danh sách thí nghiệm.}\label{tab:dai} \\
+  \toprule
+  \textbf{STT} & \textbf{Thí nghiệm} & \textbf{Số ván} \\
+  \midrule
+  \endfirsthead                       % tiêu đề ở trang đầu
+  \toprule
+  \textbf{STT} & \textbf{Thí nghiệm} & \textbf{Số ván} \\
+  \midrule
+  \endhead                            % tiêu đề lặp lại ở các trang sau
+  \bottomrule
+  \endfoot
+  1 & ... & 200 \\
+  2 & ... & 200 \\
+\end{longtable}
+\end{lstlisting}
+
+\begin{longtable}{c l r}
+  \caption{Danh sách thí nghiệm (ví dụ bảng dài).}\label{tab:dai} \\
+  \toprule
+  \textbf{STT} & \textbf{Thí nghiệm} & \textbf{Số ván} \\
+  \midrule
+  \endfirsthead
+  \toprule
+  \textbf{STT} & \textbf{Thí nghiệm} & \textbf{Số ván} \\
+  \midrule
+  \endhead
+  \bottomrule
+  \endfoot
+  1 & Alpha-Beta bật / tắt cắt tỉa & 200 \\
+  2 & Alpha-Beta bật / tắt sắp xếp nước & 200 \\
+  3 & MCTS 100 mô phỏng & 200 \\
+  4 & MCTS 400 mô phỏng & 200 \\
+  5 & MCTS 1\,600 mô phỏng & 200 \\
+  6 & MCTS 6\,400 mô phỏng & 200 \\
+  7 & Rollout ngẫu nhiên & 200 \\
+  8 & Rollout có luật & 200 \\
+  9 & Policy-only & 200 \\
+  10 & Policy + MCTS & 200 \\
+\end{longtable}
+
+\paragraph{Mẹo.} Bảng lớn nên sinh tự động từ dữ liệu (pandas: \texttt{df.to\_latex()}) rồi
+\verb|\input{tables/ket-qua.tex}| thay vì gõ tay --- số liệu luôn khớp với lần chạy mới nhất.

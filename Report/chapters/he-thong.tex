@@ -1,0 +1,102 @@
+\chapter{Hệ thống}
+\label{ch:he-thong}
+
+\section{Tổ chức mã nguồn}
+\begin{table}[H]
+  \centering
+  \caption{Các thư mục chính}
+  \label{tab:thu-muc}
+  \begin{tabularx}{\textwidth}{l X}
+    \toprule
+    \textbf{Thư mục} & \textbf{Nội dung} \\
+    \midrule
+    \texttt{training/} & chuẩn bị dữ liệu, dataset, model, huấn luyện, đánh giá, vẽ biểu đồ \\
+    \texttt{server/} & API, suy luận và tracker, công thức điều khiển, bộ phân loại \\
+    \texttt{web/} & trò chơi và client webcam \\
+    \texttt{analysis/} & thí nghiệm đặc trưng, bộ lọc, so sánh công thức với học máy \\
+    \texttt{scripts/} & quay dữ liệu, huấn luyện bộ phân loại, nhập kết quả Kaggle \\
+    \texttt{tests/} & kiểm thử cửa sổ động tác, phân tích và server \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\section{API}
+Server viết bằng FastAPI, nạp model một lần khi khởi động; đường dẫn checkpoint chọn bằng \texttt{SKYPOSE\_CKPT}.
+
+\begin{table}[H]
+  \centering
+  \caption{Các điểm cuối của API}
+  \label{tab:api}
+  \begin{tabularx}{\textwidth}{l X}
+    \toprule
+    \textbf{Điểm cuối} & \textbf{Chức năng} \\
+    \midrule
+    \texttt{POST /api/predict} & ảnh $\to$ 17 khớp và lệnh điều khiển (JSON) \\
+    \texttt{POST /api/predict/image} & ảnh $\to$ ảnh có vẽ khung xương \\
+    \texttt{WS /ws/pose} & luồng JPEG $\to$ JSON theo thời gian thực \\
+    \texttt{GET /api/model/info}, \texttt{/api/health} & thông tin model, trạng thái \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+Mỗi phản hồi trên WebSocket gồm toạ độ khớp chuẩn hoá về $[0,1]$, vùng cắt, lệnh điều khiển và thời gian xử lý:
+\begin{lstlisting}[language={}]
+{"keypoints": [[x, y, conf], ... 17 khớp],
+ "box": [cx, cy, w, h],
+ "control": {"present": true, "bank": 0.0, "flap": 0.0, "dive": 0.0,
+             "spread": 0.0, "wing_left": 0.0, "wing_right": 0.0,
+             "action": "idle", "action_prob": 0.0},
+ "latency_ms": 0.0}
+\end{lstlisting}
+
+Trình duyệt cắt khung hình tỉ lệ 3:4, thu cạnh dài về 480 pixel và chỉ gửi khung tiếp theo sau khi nhận kết quả
+(stop-and-wait), nên khi server chậm thì tốc độ khung giảm chứ độ trễ không tích luỹ.
+Mỗi kết nối có tracker, bộ lọc và bộ đệm động tác riêng.
+
+\section{Tracker và lọc}
+\begin{algorithm}[H]
+  \caption{Xử lý một khung hình}
+  \begin{algorithmic}[1]
+    \REQUIRE khung hình $I_t$, vùng cắt $B$ từ khung trước (có thể rỗng)
+    \IF{$B$ rỗng}
+      \STATE $B \leftarrow$ cả khung hình
+    \ENDIF
+    \STATE cắt $B$, đưa về $256\times256$, ghép ảnh lật, chạy model, giải mã 17 khớp
+    \IF{có từ 4 khớp tin cậy và thấy cả hai vai}
+      \STATE $B' \leftarrow$ hình vuông bao các khớp, nới 1,6 lần, giới hạn theo kích thước khung
+      \STATE $B \leftarrow$ trung bình của $B$ và $B'$
+    \ELSE
+      \STATE $B \leftarrow$ rỗng
+    \ENDIF
+    \STATE lọc One-Euro từng khớp trên toạ độ chuẩn hoá
+    \RETURN khớp, $B$
+  \end{algorithmic}
+\end{algorithm}
+
+Với MobileOne, các nhánh được gộp ngay sau khi nạp trọng số. Trên GPU, model chạy ở độ chính xác nửa (fp16).
+
+\section{Trò chơi}
+Trò chơi viết bằng Three.js, gồm địa hình ít đa giác sinh tự động, cây, mây, bầu trời sao, chim có cánh đập theo tay
+người chơi và 16 cổng cần bay qua. Người chơi có thể dùng bàn phím (mũi tên để rẽ và bổ nhào, phím cách để vỗ) khi
+không có webcam.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.85\textwidth]{game-mo-dau.png}
+  \caption{Màn hình mở đầu, hiển thị hướng dẫn động tác và model đang dùng}
+  \label{fig:mo-dau}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.85\textwidth]{game-dang-bay.png}
+  \caption{Khi đang bay ở chế độ bàn phím: khung webcam (trái), thế giới 3D với cổng và khoảng cách (phải), thanh
+  hiển thị lệnh (dưới)}
+  \label{fig:dang-bay}
+\end{figure}
+
+Lệnh từ người chơi được đưa vào mô hình bay đơn giản. Độ nghiêng và độ bổ nhào bám theo lệnh bằng một lọc bậc một;
+mỗi cú vỗ tạo gia tốc đi lên tỉ lệ với \texttt{flap}; bổ nhào làm chúc xuống và tăng tốc; khi không vỗ, chim mất dần
+độ cao.
+
+\chuatrienkhai{Chưa có ảnh chụp khi chơi bằng webcam và chưa có đánh giá của người chơi thử.}

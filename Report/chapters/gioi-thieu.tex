@@ -1,0 +1,89 @@
+\chapter{Giới thiệu}
+\label{ch:gioi-thieu}
+
+\section{Bối cảnh}
+Ước lượng tư thế người (human pose estimation) là bài toán xác định vị trí các khớp của cơ thể từ ảnh.
+Đây là một bài toán nhận dạng mẫu tiêu biểu: đầu vào là ma trận điểm ảnh có số chiều rất lớn, đầu ra là một tập toạ
+độ có cấu trúc, và mối quan hệ giữa hai bên phụ thuộc vào tư thế, trang phục, ánh sáng, che khuất và khoảng cách.
+Kết quả của nó được dùng trong phân tích chuyển động thể thao, giám sát phục hồi chức năng, tương tác người--máy và
+trò chơi.
+
+Các trò chơi điều khiển bằng cơ thể trước đây thường cần cảm biến chiều sâu hoặc tay cầm chuyên dụng.
+Với mạng nơ-ron, một webcam màu thông thường đã đủ để suy ra khung xương theo thời gian thực.
+Đề tài tham khảo ý tưởng của trò chơi \emph{skypeck}: người chơi dang tay như cánh chim, nghiêng tay để rẽ, vẫy tay
+để bay lên và khép tay để bổ nhào.
+
+\section{Phát biểu bài toán}
+Cho một luồng khung hình $I_t$ từ một webcam, cần sinh tại mỗi thời điểm $t$ một vector lệnh
+\[
+  u_t = (\text{bank}_t,\ \text{flap}_t,\ \text{dive}_t), \qquad
+  \text{bank}_t \in [-1, 1],\ \text{flap}_t, \text{dive}_t \in [0, 1].
+\]
+Bài toán được tách làm hai tầng:
+\begin{enumerate}
+  \item \textbf{Tầng nhận dạng khớp:} $f_\theta: I_t \mapsto \{(x_k, y_k, c_k)\}_{k=1}^{17}$, với $c_k$ là độ tin cậy.
+        Đây là model học sâu do nhóm tự huấn luyện.
+  \item \textbf{Tầng nhận dạng động tác:} $g: \{(x_k, y_k, c_k)\}_{\le t} \mapsto u_t$.
+        Tầng này được cài theo hai cách (công thức hình học và bộ phân loại học máy) để so sánh.
+\end{enumerate}
+
+\section{Mục tiêu và yêu cầu}
+\begin{itemize}
+  \item Tự huấn luyện model ước lượng 17 khớp người theo định dạng COCO.
+  \item Phản hồi theo thời gian thực; ở 30 khung hình mỗi giây, toàn bộ xử lý một khung có ngân sách khoảng 33\,ms.
+  \item Hoạt động được khi người chơi đứng gần hoặc xa camera.
+  \item Phục vụ model qua API và xây dựng trò chơi 3D chạy trên trình duyệt.
+\end{itemize}
+
+\section{Câu hỏi nghiên cứu}
+\begin{enumerate}[{Q}1.]
+  \item Một model nhỏ tự huấn luyện trên COCO đạt độ chính xác bao nhiêu trên các khớp dùng để điều khiển?
+  \item Đổi backbone (CNN, Transformer, CNN tái tham số hoá) ảnh hưởng thế nào đến độ chính xác và độ trễ?
+  \item Để nhận ra động tác từ chuỗi khớp, công thức hình học hay mô hình học máy tốt hơn?
+  \item Việc chuẩn hoá theo cơ thể có giúp hệ thống chịu được thay đổi khoảng cách không?
+\end{enumerate}
+
+\section{Phạm vi}
+\begin{table}[H]
+  \centering
+  \caption{Phần tự xây dựng và phần dùng sẵn}
+  \label{tab:pham-vi}
+  \begin{tabularx}{\textwidth}{X X}
+    \toprule
+    \textbf{Tự xây dựng / tự huấn luyện} & \textbf{Dùng sẵn} \\
+    \midrule
+    Pipeline tiền xử lý, huấn luyện và đánh giá; trọng số model pose; công thức điều khiển; bộ phân loại hành động;
+    dữ liệu động tác tự quay; API và trò chơi &
+    Dữ liệu COCO~\cite{lin2014coco}; trọng số khởi tạo ImageNet; PyTorch~\cite{paszke2019pytorch};
+    timm~\cite{wightman2019timm}; scikit-learn~\cite{pedregosa2011sklearn}; FastAPI; Three.js \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+Đề tài chỉ xét một người chơi trước camera và không xử lý nhiều người cùng lúc.
+Trong quá trình thực hiện, nhóm có sử dụng trợ lý AI Claude~\cite{claude} để hỗ trợ viết mã và soạn thảo báo cáo.
+
+\section{Kiến trúc tổng thể}
+\begin{figure}[H]
+  \centering
+  \begin{tikzpicture}[khoi/.style={draw, rounded corners, align=center, minimum height=11mm, minimum width=29mm,
+      font=\small}, >=latex]
+    \node[khoi] (cam) at (0,0) {Webcam\\(trình duyệt)};
+    \node[khoi] (pose) at (4.3,0) {Model pose\\17 heatmap};
+    \node[khoi] (loc) at (8.6,0) {Tracker +\\lọc One-Euro};
+    \node[khoi] (dk) at (8.6,-2.2) {Điều khiển\\công thức / phân loại};
+    \node[khoi] (game) at (0,-2.2) {Trò chơi 3D\\(Three.js)};
+    \draw[->] (cam) -- node[above,font=\scriptsize]{JPEG} (pose);
+    \draw[->] (pose) -- (loc);
+    \draw[->] (loc) -- (dk);
+    \draw[->] (dk) -- node[above,font=\scriptsize]{khớp + lệnh (JSON)} (game);
+  \end{tikzpicture}
+  \caption{Luồng xử lý. Ba khối ở phía server chạy sau API WebSocket.}
+  \label{fig:kien-truc}
+\end{figure}
+
+\section{Bố cục báo cáo}
+Chương~\ref{ch:co-so} trình bày cơ sở lý thuyết; chương~\ref{ch:du-lieu} mô tả dữ liệu và tiền xử lý;
+chương~\ref{ch:huan-luyen} trình bày kiến trúc và quá trình huấn luyện; chương~\ref{ch:dieu-khien} trình bày cách biến
+khớp thành lệnh điều khiển; chương~\ref{ch:he-thong} mô tả hệ thống; chương~\ref{ch:thuc-nghiem} đánh giá thực
+nghiệm; chương~\ref{ch:ket-luan} kết luận.

@@ -1,0 +1,223 @@
+\chapter{Công thức, thuật toán và mã nguồn}
+\label{ch:toan-ma-nguon}
+
+\section{Công thức toán}
+
+\subsection{Trong dòng và đứng riêng}
+
+Công thức trong câu đặt giữa \verb|$...$|: hàm mất mát $\mathcal{L}(\theta) = -\sum_i y_i \log \hat{y}_i$.
+Công thức đứng riêng có đánh số dùng \texttt{equation}, gọi lại bằng \verb|\eqref|:
+
+\begin{lstlisting}[style=latex, caption={Công thức có đánh số.}]
+\begin{equation}
+  \text{UCT}(s,a) = \frac{W(s,a)}{N(s,a)} + c\sqrt{\frac{\ln N(s)}{N(s,a)}}
+  \label{eq:uct}
+\end{equation}
+Theo \eqref{eq:uct}, hằng số $c$ cân bằng khai thác và khám phá.
+\end{lstlisting}
+
+\begin{equation}
+  \text{UCT}(s,a) = \frac{W(s,a)}{N(s,a)} + c\sqrt{\frac{\ln N(s)}{N(s,a)}}
+  \label{eq:uct}
+\end{equation}
+Theo \eqref{eq:uct}, hằng số $c$ cân bằng khai thác và khám phá. Không cần số thì dùng
+\verb|\[ ... \]|:
+\[
+  \text{score} = \frac{\text{thắng} + 0{,}5 \times \text{hoà}}{\text{tổng số ván}}
+\]
+(dấu phẩy thập phân trong công thức viết \verb|0{,}5| để không bị thêm khoảng trắng).
+
+\subsection{Nhiều dòng, căn theo dấu bằng}
+
+\begin{lstlisting}[style=latex, caption={Biến đổi nhiều dòng với align.}]
+\begin{align}
+  \nabla_\theta J(\theta) &= \mathbb{E}_{\pi_\theta}\left[\nabla_\theta \log \pi_\theta(a|s)\, G_t\right] \\
+                          &\approx \frac{1}{N}\sum_{i=1}^{N} \nabla_\theta \log \pi_\theta(a_i|s_i)\,(G_i - b) \nonumber
+\end{align}
+\end{lstlisting}
+
+\begin{align}
+  \nabla_\theta J(\theta) &= \mathbb{E}_{\pi_\theta}\left[\nabla_\theta \log \pi_\theta(a|s)\, G_t\right] \\
+                          &\approx \frac{1}{N}\sum_{i=1}^{N} \nabla_\theta \log \pi_\theta(a_i|s_i)\,(G_i - b) \nonumber
+\end{align}
+
+\subsection{Hàm nhiều trường hợp, ma trận}
+
+\begin{lstlisting}[style=latex]
+r(s) = \begin{cases}
+  +1 & \text{nếu thắng} \\
+  0  & \text{nếu hoà} \\
+  -1 & \text{nếu thua}
+\end{cases}
+\qquad
+W = \begin{bmatrix} w_{11} & w_{12} \\ w_{21} & w_{22} \end{bmatrix}
+\end{lstlisting}
+
+\[
+  r(s) = \begin{cases}
+    +1 & \text{nếu thắng} \\
+    0  & \text{nếu hoà} \\
+    -1 & \text{nếu thua}
+  \end{cases}
+  \qquad
+  W = \begin{bmatrix} w_{11} & w_{12} \\ w_{21} & w_{22} \end{bmatrix}
+  \qquad
+  \hat{y} = \operatorname{softmax}(W\mathbf{x} + \mathbf{b})
+\]
+
+\subsection{Ký hiệu hay dùng}
+
+\begin{table}[H]
+  \centering
+  \small
+  \begin{tabular}{l l}
+    \toprule
+    \textbf{Kết quả} & \textbf{Mã} \\
+    \midrule
+    $\alpha, \beta, \theta, \pi$ & \verb|\alpha, \beta, \theta, \pi| \\
+    $x^2, x_i, x_{i,j}$ & \verb|x^2, x_i, x_{i,j}| \\
+    $\sum_{i=1}^n,\ \prod,\ \int_0^1$ & \verb|\sum_{i=1}^n, \prod, \int_0^1| \\
+    $\le, \ge, \ne, \approx$ & \verb|\le, \ge, \ne, \approx| \\
+    $\in, \subset, \cup, \cap$ & \verb|\in, \subset, \cup, \cap| \\
+    $\to, \Rightarrow, \iff$ & \verb|\to, \Rightarrow, \iff| \\
+    $\mathbb{R}, \mathcal{L}, \mathbf{x}$ & \verb|\mathbb{R}, \mathcal{L}, \mathbf{x}| \\
+    $\hat{y}, \bar{x}, \tilde{z}$ & \verb|\hat{y}, \bar{x}, \tilde{z}| \\
+    $\arg\max_a, \log, \exp$ & \verb|\arg\max_a, \log, \exp| \\
+    $\lfloor x \rfloor, \lceil x \rceil$ & \verb|\lfloor x \rfloor, \lceil x \rceil| \\
+    \bottomrule
+  \end{tabular}
+  \caption{Ký hiệu toán hay dùng.}
+  \label{tab:ky-hieu}
+\end{table}
+
+\section{Định nghĩa, định lý, ví dụ}
+
+Mẫu khai báo sẵn các môi trường \texttt{dinhnghia}, \texttt{dinhly}, \texttt{vidu} (đánh số theo chương)
+và \texttt{nhanxet} (không số), cùng môi trường \texttt{proof} của \texttt{amsthm}.
+
+\begin{lstlisting}[style=latex, caption={Định nghĩa, định lý, chứng minh.}]
+\begin{dinhnghia}[Trò chơi tổng bằng không]
+  Trò chơi hai người trong đó lợi ích của người này bằng tổn thất của người kia.
+\end{dinhnghia}
+
+\begin{dinhly}[Knuth--Moore]
+  Với thứ tự nước tốt nhất, Alpha-Beta duyệt $O(b^{d/2})$ nút thay vì $O(b^d)$.
+\end{dinhly}
+
+\begin{proof}
+  Xem~\cite{knuth1975alphabeta}.
+\end{proof}
+\end{lstlisting}
+
+\begin{dinhnghia}[Trò chơi tổng bằng không]
+  Trò chơi hai người trong đó lợi ích của người này bằng tổn thất của người kia.
+\end{dinhnghia}
+
+\begin{dinhly}[Knuth--Moore]
+  Với thứ tự nước tốt nhất, Alpha-Beta duyệt $O(b^{d/2})$ nút thay vì $O(b^d)$.
+\end{dinhly}
+
+\begin{proof}
+  Xem~\cite{knuth1975alphabeta}.
+\end{proof}
+
+\begin{vidu}
+  Với $b = 30$, $d = 4$: Minimax duyệt khoảng \num{810000} nút, Alpha-Beta tốt nhất khoảng \num{900}.
+\end{vidu}
+
+\section{Thuật toán (mã giả)}
+
+Khung \texttt{algorithm} (đánh số ``Thuật toán N'', có danh mục riêng) bọc mã giả \texttt{algorithmic};
+từ khoá đã được Việt hoá trong \texttt{macros.tex}.
+
+\begin{lstlisting}[style=latex, caption={Mã giả với algorithm + algorithmic.}]
+\begin{algorithm}[H]
+  \caption{Negamax với cắt tỉa Alpha-Beta}
+  \label{alg:negamax}
+  \begin{algorithmic}[1]               % [1]: đánh số mọi dòng
+    \REQUIRE trạng thái $s$, độ sâu $d$, cửa sổ $(\alpha, \beta)$
+    \ENSURE giá trị của $s$ theo góc nhìn bên đi
+    \IF{$d = 0$ \OR $s$ kết thúc}
+      \RETURN \textsc{LượngGiá}$(s)$
+    \ENDIF
+    \STATE $v \gets -\infty$
+    \FOR{mỗi nước $a$ hợp lệ của $s$}
+      \STATE $v \gets \max\left(v, -\textsc{Negamax}(T(s,a), d-1, -\beta, -\alpha)\right)$
+      \STATE $\alpha \gets \max(\alpha, v)$
+      \IF{$\alpha \ge \beta$}
+        \STATE \textbf{dừng} \COMMENT{cắt tỉa}
+      \ENDIF
+    \ENDFOR
+    \RETURN $v$
+  \end{algorithmic}
+\end{algorithm}
+\end{lstlisting}
+
+\begin{algorithm}[H]
+  \caption{Negamax với cắt tỉa Alpha-Beta}
+  \label{alg:negamax}
+  \begin{algorithmic}[1]
+    \REQUIRE trạng thái $s$, độ sâu $d$, cửa sổ $(\alpha, \beta)$
+    \ENSURE giá trị của $s$ theo góc nhìn bên đi
+    \IF{$d = 0$ \OR $s$ kết thúc}
+      \RETURN \textsc{LượngGiá}$(s)$
+    \ENDIF
+    \STATE $v \gets -\infty$
+    \FOR{mỗi nước $a$ hợp lệ của $s$}
+      \STATE $v \gets \max\left(v, -\textsc{Negamax}(T(s,a), d-1, -\beta, -\alpha)\right)$
+      \STATE $\alpha \gets \max(\alpha, v)$
+      \IF{$\alpha \ge \beta$}
+        \STATE \textbf{dừng} \COMMENT{cắt tỉa}
+      \ENDIF
+    \ENDFOR
+    \RETURN $v$
+  \end{algorithmic}
+\end{algorithm}
+
+Gọi lại: Thuật toán~\ref{alg:negamax}, dòng 9 là bước cắt tỉa.
+
+\section{Mã nguồn}
+
+\subsection{Đoạn mã trong văn bản}
+
+Ngôn ngữ mặc định là Python; đổi bằng \texttt{language=...} (\texttt{bash}, \texttt{C++}, \texttt{Java},
+\texttt{SQL}, \texttt{HTML}, \ldots). Chú thích tiếng Việt có dấu trong mã hiển thị đúng nhờ đoạn sửa lỗi
+trong \texttt{macros.tex}.
+
+\lstinputlisting[style=latex, caption={Chèn một đoạn mã (mã này nằm ở \texttt{code/vi-du-lstlisting.tex}).}]{code/vi-du-lstlisting.tex}
+
+\begin{lstlisting}[language=Python, caption={Chọn nước ngẫu nhiên.}, label={lst:random}]
+def select_action(self, game):
+    # chọn đều trong các nước hợp lệ
+    return self.rng.choice(game.legal_actions())
+\end{lstlisting}
+
+\begin{lstlisting}[language=C++, caption={Cùng ý tưởng bằng C++.}]
+int select_action(const Game& g, std::mt19937& rng) {
+    auto moves = g.legal_actions();             // danh sách nước hợp lệ
+    std::uniform_int_distribution<size_t> pick(0, moves.size() - 1);
+    return moves[pick(rng)];
+}
+\end{lstlisting}
+
+\begin{lstlisting}[language=bash, numbers=none, caption={Lệnh shell, không đánh số dòng.}]
+uv sync --group dev
+uv run pytest -q
+\end{lstlisting}
+
+\subsection{Chèn cả file và một khoảng dòng}
+
+\begin{lstlisting}[style=latex]
+\lstinputlisting[caption={Toàn bộ code/vi\_du.py.}]{code/vi_du.py}
+\lstinputlisting[firstline=4, lastline=9, firstnumber=4, caption={Dòng 4--9.}]{code/vi_du.py}
+\end{lstlisting}
+
+\lstinputlisting[firstline=4, lastline=9, firstnumber=4, caption={Hàm \texttt{fibonacci} (dòng 4--9 của \texttt{code/vi\_du.py}).}]{code/vi_du.py}
+
+Chèn từ file giúp đoạn mã trong báo cáo luôn khớp với mã thật; mã trong \texttt{code/} có thể là symlink
+hoặc bản chép từ repo.
+
+\subsection{Mã ngắn trong câu}
+
+\verb+\lstinline|x = 1|+ tô màu theo ngôn ngữ, ví dụ \lstinline|rng.choice(moves)|; còn
+\verb|\texttt{...}| chỉ đổi font: \texttt{legal\_actions()}.

@@ -1,0 +1,41 @@
+\chapter{Bảng tra cứu nhanh}
+\label{app:tra-cuu}
+
+{\footnotesize
+\begin{longtable}{>{\raggedright}p{3.4cm} p{11.4cm}}
+  \caption{Lệnh hay dùng.}\label{tab:tra-cuu} \\
+  \toprule
+  \textbf{Việc cần làm} & \textbf{Mã} \\
+  \midrule
+  \endfirsthead
+  \toprule
+  \textbf{Việc cần làm} & \textbf{Mã} \\
+  \midrule
+  \endhead
+  \bottomrule
+  \endfoot
+  Chương / mục / mục con & \verb|\chapter{} \section{} \subsection{}| \\
+  Đậm / nghiêng / chữ máy & \verb|\textbf{} \emph{} \texttt{}| \\
+  Danh sách & \verb|\begin{itemize} \item ... \end{itemize}| \\
+  Đánh số & \verb|\begin{enumerate} \item ... \end{enumerate}| \\
+  Chú thích chân trang & \verb|\footnote{...}| \\
+  Hình & \verb|\begin{figure}[H] \centering \includegraphics[width=..]{tên}| \\
+       & \verb|\caption{..} \label{fig:..} \end{figure}| \\
+  Hình con & \verb|\begin{subfigure}{0.48\textwidth} ... \end{subfigure}| \\
+  Bảng & \verb|\begin{table}[H] \begin{tabular}{l c r} ...| \\
+  Bảng chữ dài & \verb|\begin{tabularx}{\textwidth}{l X}| \\
+  Gộp cột & \verb|\multicolumn{2}{c}{...}| \\
+  Công thức trong dòng & \verb|$ ... $| \\
+  Công thức đánh số & \verb|\begin{equation} ... \label{eq:..} \end{equation}| \\
+  Nhiều dòng & \verb|\begin{align} a &= b \\ &= c \end{align}| \\
+  Mã nguồn & \verb|\begin{lstlisting}[language=Python, caption={..}]| \\
+  Mã từ file & \verb|\lstinputlisting[firstline=1, lastline=9]{code/x.py}| \\
+  Mã giả & \verb|\begin{algorithm}[H] \begin{algorithmic}[1] \STATE ...| \\
+  Tham chiếu & \verb|\label{fig:x}  ...  Hình~\ref{fig:x}| \\
+  Trích dẫn & \verb|\cite{khoa}  \cite[tr.~5]{khoa}  \textcite{khoa}| \\
+  Liên kết & \verb|\url{...}  \href{url}{chữ}| \\
+  Số, đơn vị & \verb|\num{1234.5}  \SI{3.2}{\giga\byte}| \\
+  Sang trang mới & \verb|\clearpage| \\
+  Khoảng trắng dọc & \verb|\vspace{1cm}  \medskip  \bigskip| \\
+\end{longtable}
+}

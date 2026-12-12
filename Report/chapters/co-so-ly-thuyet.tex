@@ -1,0 +1,138 @@
+\chapter{Cơ sở lý thuyết}
+\label{ch:co-so}
+
+\section{Hai cách tiếp cận ước lượng tư thế}
+\textbf{Theo thứ tự xử lý}, có hai nhóm phương pháp.
+\emph{Bottom-up} tìm mọi khớp trong ảnh rồi ghép thành từng người.
+\emph{Top-down} phát hiện từng người trước, cắt ra rồi tìm khớp bên trong vùng cắt.
+Đề tài dùng top-down: webcam chỉ có một người nên vùng cắt có thể suy ra từ khung hình trước, không cần bộ phát
+hiện người riêng.
+
+\textbf{Theo dạng đầu ra}, có thể hồi quy trực tiếp 34 số (toạ độ 17 khớp), hoặc dự đoán cho mỗi khớp một bản đồ
+xác suất (heatmap).
+Đề tài dùng heatmap theo SimpleBaseline~\cite{xiao2018simple}, vì đầu ra giữ được cấu trúc không gian của ảnh và
+độ tin cậy của mỗi khớp đọc trực tiếp từ giá trị cực đại.
+
+\section{Biểu diễn nhãn bằng heatmap}
+Với khớp $k$ tại vị trí $(x_k, y_k)$ trên lưới $64\times64$, nhãn là một đốm Gauss:
+\begin{equation}
+  H_k(u,v) = \exp\!\left(-\frac{(u-x_k)^2+(v-y_k)^2}{2\sigma^2}\right), \qquad \sigma = 2 .
+  \label{eq:gauss}
+\end{equation}
+Nhãn mềm như vậy không phạt nặng những dự đoán lệch một vài ô, phù hợp với việc nhãn do người gán vốn có sai số.
+
+\section{Hàm mất mát}
+Sai số bình phương trung bình có trọng số, trong đó $w_k = 0$ nếu khớp $k$ không được gán nhãn:
+\begin{equation}
+  L = \frac{1}{2NK}\sum_{n=1}^{N}\sum_{k=1}^{K} w_{nk}\cdot
+      \frac{1}{64^2}\sum_{u,v}\bigl(\hat H_{nk}(u,v) - H_{nk}(u,v)\bigr)^2 ,
+\end{equation}
+với $N$ là kích thước batch và $K = 17$.
+
+\section{Giải mã heatmap}
+Toạ độ khớp lấy tại điểm cực đại $p^\ast = \arg\max_p \hat H_k(p)$.
+Do lưới heatmap thô hơn ảnh vào 4 lần, vị trí được tinh chỉnh bằng cách dịch $1/4$ ô về phía ô lân cận lớn hơn:
+\begin{equation}
+  \hat x = x^\ast + \tfrac14\,\mathrm{sign}\bigl(\hat H(x^\ast{+}1, y^\ast) - \hat H(x^\ast{-}1, y^\ast)\bigr),
+\end{equation}
+tương tự cho $\hat y$.
+Toạ độ trên ảnh gốc thu được bằng cách nhân 4 rồi áp dụng nghịch đảo của ma trận affine đã dùng để cắt.
+
+\textbf{Flip-test:} ảnh lật ngang cũng được đưa qua model; heatmap kết quả được lật lại, hoán đổi các cặp khớp
+trái--phải, dịch một ô để bù lệch, rồi lấy trung bình với heatmap gốc.
+
+\section{Mạng tích chập}
+Một lớp tích chập trượt $N$ bộ lọc $K\times K$ trên bản đồ đặc trưng $M$ kênh, cần $K^2 M N$ tham số.
+\emph{Batch Normalization} chuẩn hoá đầu ra mỗi kênh rồi co giãn bằng $\gamma, \beta$ học được, giúp huấn luyện
+ổn định.
+
+\textbf{Khối phần dư.} ResNet~\cite{he2016resnet} học phần chênh lệch $F$ thay vì toàn bộ ánh xạ:
+\begin{equation}
+  y = F(x) + x .
+\end{equation}
+Đường tắt giúp gradient truyền thẳng về các lớp đầu, nhờ đó huấn luyện được mạng sâu.
+
+\textbf{Tích chập tách theo chiều sâu.} Phép tích chập được tách thành một lớp depthwise (mỗi kênh một bộ lọc) và một
+lớp $1\times1$ trộn kênh. Số phép tính so với tích chập thường bằng
+\begin{equation}
+  \frac{1}{N} + \frac{1}{K^2},
+\end{equation}
+tức giảm khoảng 8--9 lần với $K=3$.
+
+\textbf{Tích chập chuyển vị} dùng để phóng to bản đồ đặc trưng. Với kernel 4, stride 2, padding 1, kích thước ra
+bằng đúng hai lần kích thước vào.
+
+\section{Vision Transformer}
+ViT~\cite{dosovitskiy2021vit} chia ảnh thành các mảnh, chiếu mỗi mảnh thành một vector (token), cộng thêm mã hoá vị
+trí rồi đưa qua nhiều lớp \emph{self-attention}:
+\begin{equation}
+  \mathrm{Attention}(Q,K,V) = \mathrm{softmax}\!\left(\frac{QK^{\top}}{\sqrt{d}}\right) V .
+\end{equation}
+Mỗi mảnh có thể tham chiếu mọi mảnh khác ngay từ lớp đầu, thuận lợi cho việc suy ra quan hệ giữa các khớp ở xa nhau.
+DeiT~\cite{touvron2021deit} cho thấy có thể huấn luyện ViT hiệu quả trên ImageNet-1k;
+ViTPose~\cite{xu2022vitpose} cho thấy ViT cùng một phần giải mã đơn giản đã đủ tốt cho ước lượng tư thế.
+
+\section{Tái tham số hoá trong MobileOne}
+MobileOne~\cite{vasu2023mobileone} huấn luyện với nhiều nhánh song song và suy luận với một nhánh duy nhất.
+Vì tích chập và BatchNorm (khi suy luận) đều tuyến tính, một cặp conv--BN viết lại được thành một phép tích chập:
+\begin{equation}
+  W' = \frac{\gamma}{\sigma}\, W, \qquad b' = \beta - \frac{\gamma\,\mu}{\sigma},
+\end{equation}
+với $\mu, \sigma$ là trung bình và độ lệch chuẩn tích luỹ, $\gamma, \beta$ là tham số của BatchNorm.
+Nhánh $1\times1$ và đường tắt được đệm thành kernel $3\times3$, sau đó cộng tất cả kernel và bias:
+\begin{equation}
+  W_{\text{gộp}} = \sum_i W'_i, \qquad b_{\text{gộp}} = \sum_i b'_i .
+\end{equation}
+Mạng sau khi gộp cho đầu ra giống hệt nhưng là một chuỗi thẳng, ít tốn thời gian truy cập bộ nhớ hơn.
+
+\section{Học chuyển giao}
+Các lớp đầu của mạng học những đặc trưng chung (cạnh, góc, kết cấu) dùng được cho nhiều bài toán.
+Cả ba backbone được khởi tạo bằng trọng số huấn luyện trước trên ImageNet~\cite{deng2009imagenet}, sau đó tinh chỉnh
+toàn bộ trên COCO-Keypoints. Phần deconvolution và lớp đầu ra được khởi tạo ngẫu nhiên.
+
+\section{Tối ưu hoá}
+AdamW~\cite{loshchilov2019adamw} giữ trung bình động của gradient và bình phương gradient để co giãn bước cập nhật
+cho từng tham số, đồng thời tách phần suy giảm trọng số ra khỏi gradient:
+\begin{equation}
+  \theta_{s+1} = \theta_s - \eta_s\!\left(\frac{\hat m_s}{\sqrt{\hat v_s}+\epsilon} + \lambda\,\theta_s\right).
+\end{equation}
+Learning rate tăng tuyến tính trong $S_w = 1000$ bước đầu rồi giảm theo cosine trên tổng $S$ bước:
+\begin{equation}
+  \eta_s = \eta_0 \cdot \min\!\left(1, \frac{s+1}{S_w}\right) \cdot \frac12\left(1+\cos\frac{\pi s}{S}\right).
+\end{equation}
+
+\section{Các bộ phân loại dùng cho động tác}
+\begin{itemize}
+  \item \textbf{Hồi quy logistic:} mô hình tuyến tính, xác suất các lớp cho bởi softmax; hệ số đọc được trực tiếp.
+  \item \textbf{SVM với kernel RBF:} tìm biên phân lớp có lề lớn nhất trong không gian đặc trưng ngầm,
+        $k(x,x') = \exp(-\gamma\lVert x-x'\rVert^2)$.
+  \item \textbf{Random Forest:} trung bình của nhiều cây quyết định học trên các mẫu và tập đặc trưng ngẫu nhiên,
+        ít bị quá khớp khi dữ liệu nhỏ.
+  \item \textbf{MLP:} mạng nơ-ron nhiều tầng nhỏ.
+\end{itemize}
+
+\section{Độ đo}
+\textbf{OKS} đo độ giống nhau giữa tư thế dự đoán và nhãn:
+\begin{equation}
+  \mathrm{OKS} = \frac{\sum_k \exp\!\bigl(-d_k^2 / (2 s^2 \kappa_k^2)\bigr)\,\delta(v_k>0)}{\sum_k \delta(v_k>0)} ,
+  \label{eq:oks}
+\end{equation}
+với $d_k$ là khoảng cách sai, $s^2$ là diện tích người, $\kappa_k$ là hằng số riêng của từng khớp (khớp hông được
+phép sai nhiều hơn mắt).
+\textbf{AP} là độ chính xác trung bình trên mười ngưỡng OKS từ 0,50 đến 0,95; AP50 và AP75 lấy riêng ngưỡng 0,50
+và 0,75; AP\textsubscript{M}, AP\textsubscript{L} tính riêng cho người cỡ vừa và lớn; AR là độ phủ trung bình
+tương ứng~\cite{lin2014coco}.
+\textbf{PCK@$\alpha$} là tỉ lệ khớp có sai số nhỏ hơn $\alpha$ lần kích thước chuẩn~\cite{yang2013pck}.
+
+Với phân loại động tác, $P = \frac{TP}{TP+FP}$, $R = \frac{TP}{TP+FN}$, $F_1 = \frac{2PR}{P+R}$.
+\textbf{Macro-F1} là trung bình $F_1$ của các lớp, nên lớp ít mẫu cũng có trọng số như lớp nhiều mẫu.
+\textbf{LOSO} (leave-one-session-out) lần lượt giữ một lần quay làm tập kiểm tra, tránh để các cửa sổ gần như trùng
+nhau của cùng một lần quay xuất hiện ở cả hai tập.
+
+\section{Bộ lọc One-Euro}
+Bộ lọc One-Euro~\cite{casiez2012oneeuro} là lọc thông thấp bậc một
+$\hat x_t = \alpha x_t + (1-\alpha)\hat x_{t-1}$ có tần số cắt thay đổi theo tốc độ:
+\begin{equation}
+  f_c = f_{c,\min} + \beta\,|\hat{\dot x}| , \qquad \alpha = \frac{2\pi f_c \Delta t}{2\pi f_c \Delta t + 1} .
+\end{equation}
+Khi đứng yên, tần số cắt thấp giúp giảm rung; khi chuyển động nhanh, tần số cắt cao giúp giảm trễ.

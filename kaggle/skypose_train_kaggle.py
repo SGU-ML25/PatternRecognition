@@ -39,10 +39,10 @@ from pathlib import Path
 ON_KAGGLE = Path("/kaggle").exists()
 
 REPO_URL = os.environ.get("SKYPOSE_REPO_URL", "https://github.com/SGU-ML25/PatternRecognition.git")
-BRANCH = "compare-models"
+BRANCH = "main"
 
-BACKBONE = "vit_s"        # ĐỔI Ở ĐÂY mỗi lần chạy: "resnet50" | "hrnet_w32" | "vit_s" (đã train: "resnet18")
-EPOCHS = 20              # giữ 20 cho mọi model để so sánh công bằng (resnet18 trên T4 x2: ~16 phút/epoch)
+BACKBONE = "mobileone_s1" # ĐỔI Ở ĐÂY mỗi lần chạy: "resnet50" | "hrnet_w32" | "mobileone_s1" (đã train: "resnet18", "vit_s")
+EPOCHS = 30              # bằng vit_s để so sánh công bằng (resnet18 train 20 epoch, ~16 phút/epoch trên T4 x2)
 BATCH_SIZE = 128         # tổng batch (DataParallel tự chia cho 2 GPU); hết bộ nhớ thì giảm còn 96/64 và ghi lại
 MAX_TRAIN_HOURS = 10     # tự dừng gọn trước giới hạn phiên Kaggle (12h); sau đó train tiếp bằng RESUME_FROM
 RESUME_FROM = None        # vd. "/kaggle/input/skypose-ckpt/last.pt" để train tiếp

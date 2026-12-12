@@ -1,0 +1,138 @@
+\chapter{Từ khớp đến lệnh điều khiển}
+\label{ch:dieu-khien}
+
+\section{Chuẩn hoá theo cơ thể}
+Gọi $L_s, R_s$ là hai vai. Đơn vị đo chung là độ rộng vai $S = \lVert L_s - R_s\rVert$.
+Mọi khoảng cách được chia cho $S$, nên không phụ thuộc người chơi đứng xa hay gần camera.
+``Đầu cánh'' mỗi bên là cổ tay; nếu độ tin cậy cổ tay dưới 0,3 thì dùng khuỷu tay.
+Nếu không thấy đủ hai vai thì không sinh lệnh mới.
+
+\section{Công thức hình học}
+Gọi $T_l, T_r$ là hai đầu cánh, trục $y$ hướng xuống.
+
+\subsection{Rẽ}
+\begin{equation}
+  \theta = \mathrm{atan2}(T_{l,y}-T_{r,y},\ T_{l,x}-T_{r,x}), \qquad
+  \text{bank} = \mathrm{sign}(\theta)\cdot\min\!\left(1, \frac{\max(|\theta|-4^\circ, 0)}{30^\circ-4^\circ}\right).
+\end{equation}
+Vùng chết $4^\circ$ giúp đứng thẳng không bị trôi; nghiêng $30^\circ$ là rẽ hết cỡ.
+
+\subsection{Độ dang tay và bổ nhào}
+\begin{equation}
+  \text{spread} = \frac{|T_{l,x}-T_{r,x}|}{S}, \qquad
+  \text{below} = \frac{(T_{l,y}+T_{r,y})/2 - \text{vai}_y}{S},
+\end{equation}
+\begin{equation}
+  \text{dive} = \mathrm{clip}\!\left(\frac{2{,}2-\text{spread}}{1{,}2}\right)\cdot
+                \mathrm{clip}\!\left(\frac{\text{below}}{0{,}5}\right),
+\end{equation}
+với $\mathrm{clip}$ cắt về $[0,1]$. Phải thoả cả hai điều kiện: tay khép và thấp hơn vai.
+
+\subsection{Vỗ cánh}
+Độ nâng tay $e$ là trung bình của (độ cao vai trừ độ cao đầu cánh)$/S$ ở hai bên.
+Vận tốc hạ tay $v = -\Delta e / \Delta t$ được tính trên cửa sổ 0,2 giây, nên không phụ thuộc tốc độ khung hình:
+\begin{equation}
+  \text{flap}_t = \max\Bigl(\mathrm{clip}\Bigl(\tfrac{v-0{,}5}{3-0{,}5}\Bigr)\cdot[\text{spread}>1{,}5],\;
+                  \text{flap}_{t-1}\, e^{-\Delta t/0{,}35}\Bigr).
+\end{equation}
+Vế thứ hai giữ xung lực một lúc sau mỗi cú đập để chim bay mượt.
+
+\begin{table}[H]
+  \centering
+  \caption{Các hằng số của bộ điều khiển}
+  \label{tab:cong-thuc}
+  \begin{tabularx}{\textwidth}{l l X}
+    \toprule
+    \textbf{Hằng số} & \textbf{Giá trị} & \textbf{Ý nghĩa} \\
+    \midrule
+    \texttt{conf\_thr} & 0,3 & ngưỡng tin cậy của khớp \\
+    \texttt{bank\_dead\_deg}, \texttt{bank\_full\_deg} & $4^\circ$, $30^\circ$ & vùng chết và mức rẽ tối đa \\
+    \texttt{flap\_v0}, \texttt{flap\_v1} & 0,5; 3,0 $S$/s & vận tốc bắt đầu tính và vỗ hết cỡ \\
+    \texttt{flap\_win} & 0,2\,s & cửa sổ tính vận tốc \\
+    \texttt{flap\_hold} & 0,35\,s & hằng số thời gian giữ xung lực \\
+    \texttt{flap\_min\_spread} & 1,5 & chỉ tính vỗ khi tay đang dang \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\section{Bộ phân loại hành động}
+Công thức chỉ nhìn vài khung gần nhất. Bộ phân loại nhìn cả một đoạn chuyển động.
+
+\subsection{Cửa sổ dữ liệu}
+\begin{enumerate}
+  \item Lấy 6 khớp (vai, khuỷu, cổ tay hai bên) trong cửa sổ $(t-W, t]$, chỉ dùng quá khứ.
+  \item Loại cửa sổ nếu có dưới 3 khung, các khung không phủ 80\% cửa sổ, hoặc không thấy vai ở nửa số mốc.
+  \item Nội suy tuyến tính về 12 mốc thời gian đều.
+  \item Dời gốc về trung điểm hai vai, chia cho trung vị độ rộng vai trong cửa sổ.
+\end{enumerate}
+Khi tạo tập huấn luyện, cửa sổ trượt bước 0,1 giây; nhãn là nhãn chiếm đa số, và chỉ giữ cửa sổ khi nhãn đó chiếm
+từ 70\% số khung.
+
+\subsection{Đặc trưng}
+\begin{table}[H]
+  \centering
+  \caption{72 đặc trưng tính từ một cửa sổ}
+  \label{tab:dac-trung}
+  \begin{tabularx}{\textwidth}{X r}
+    \toprule
+    \textbf{Nhóm} & \textbf{Số chiều} \\
+    \midrule
+    Trung bình toạ độ $x, y$ của 6 khớp & 12 \\
+    Độ lệch chuẩn toạ độ $x, y$ của 6 khớp & 12 \\
+    Độ tin cậy trung bình của 6 khớp & 6 \\
+    6 chuỗi (độ cao tay chung, trái, phải; độ dang; độ thấp; độ nghiêng), mỗi chuỗi 7 thống kê: trung bình, độ lệch,
+    nhỏ nhất, lớn nhất, độ dốc, tốc độ trung bình, số lần đổi chiều & 42 \\
+    \midrule
+    \textbf{Tổng} & \textbf{72} \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+``Số lần đổi chiều'' được thiết kế để nhận ra vẫy tay lặp lại, phân biệt với một lần hạ tay.
+
+\subsection{Mô hình và đánh giá}
+Trước mỗi mô hình, giá trị thiếu được thay bằng trung vị và đặc trưng được chuẩn hoá.
+\begin{table}[H]
+  \centering
+  \caption{Siêu tham số của các bộ phân loại}
+  \label{tab:sieu-tham-so}
+  \begin{tabular}{l l}
+    \toprule
+    \textbf{Mô hình} & \textbf{Siêu tham số} \\
+    \midrule
+    Logistic Regression & $C=1$ \\
+    SVM & kernel RBF, $C=3$, $\gamma$ theo \texttt{scale} \\
+    Random Forest & 200 cây, mỗi lá ít nhất 2 mẫu \\
+    MLP & hai tầng ẩn 32 và 16, dừng sớm \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+Ảnh lật ngang (đổi khớp trái--phải và nhãn \texttt{left}/\texttt{right}) chỉ được thêm vào tập huấn luyện của mỗi lần
+kiểm chéo. Hàm cắt cửa sổ và tính đặc trưng được dùng chung khi huấn luyện và khi chạy thật, để hai bên không lệch
+nhau.
+
+\section{Chạy thời gian thực}
+\begin{itemize}
+  \item Chỉ phân loại mỗi 0,1 giây, giống bước trượt lúc huấn luyện.
+  \item Xác suất lớn nhất dưới 0,5 được coi là \texttt{idle}.
+  \item Phải có hai dự đoán liên tiếp cùng lớp mới đổi lớp, riêng \texttt{flap} được nhận ngay.
+  \item Random Forest được đặt \texttt{n\_jobs=1}: dự đoán một mẫu giảm từ khoảng 18\,ms xuống 7\,ms, vì không tốn
+        thời gian tạo luồng.
+\end{itemize}
+
+\section{Ba chế độ điều khiển}
+\begin{table}[H]
+  \centering
+  \caption{Ba chế độ, chọn bằng biến \texttt{SKYPOSE\_CONTROL}}
+  \label{tab:che-do}
+  \begin{tabular}{l l l}
+    \toprule
+    \textbf{Chế độ} & \textbf{Rẽ, bổ nhào} & \textbf{Vỗ cánh} \\
+    \midrule
+    \texttt{formula} & công thức & công thức \\
+    \texttt{hybrid} (mặc định) & công thức & lấy giá trị lớn hơn của công thức và bộ phân loại \\
+    \texttt{model} & bộ phân loại & bộ phân loại \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+Chế độ \texttt{hybrid} tận dụng điểm mạnh của hai bên: công thức cho giá trị liên tục và phản ứng ngay với cú đập đầu,
+bộ phân loại giữ lực khi vỗ liên tục.

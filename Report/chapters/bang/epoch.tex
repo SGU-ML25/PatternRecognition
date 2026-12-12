@@ -1,0 +1,23 @@
+% Sinh bởi Report/scripts/sinh_bang.py --- không sửa tay
+\begin{table}[H]
+  \centering
+  \small
+  \caption{Diễn biến theo epoch. Loss nhân $10^4$; AP và PCK@0.1 (khớp điều khiển) tính theo \%}
+  \label{tab:epoch}
+  \begin{tabular}{r rrr rrr}
+    \toprule
+    & \multicolumn{3}{c}{\textbf{ResNet18}} & \multicolumn{3}{c}{\textbf{ViT-S}} \\
+    \textbf{Epoch} & Loss & AP & PCK & Loss & AP & PCK \\
+    \midrule
+    1 & 6,54 & 35,6 & 74,4 & 6,44 & 39,9 & 75,8 \\
+    2 & 5,29 & 43,9 & 78,5 & 5,11 & 46,5 & 80,3 \\
+    3 & 4,91 & 46,5 & 80,0 & 4,70 & 49,9 & 81,9 \\
+    5 & 4,53 & 50,2 & 81,9 & 4,30 & 54,9 & 84,5 \\
+    10 & 4,01 & 57,5 & 85,7 & 3,82 & 60,0 & 87,0 \\
+    15 & 3,69 & 60,5 & 87,3 & 3,55 & 62,9 & 88,5 \\
+    20 & 3,56 & 61,8 & 88,0 & 3,37 & 64,0 & 89,0 \\
+    25 & --- & --- & --- & 3,27 & 65,0 & 89,4 \\
+    30 & --- & --- & --- & 3,24 & 65,1 & 89,5 \\
+    \bottomrule
+  \end{tabular}
+\end{table}

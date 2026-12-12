@@ -1,0 +1,138 @@
+{
+  "data": {
+    "train": {
+      "n": 127392,
+      "mean_kpts": 12.005432052248178,
+      "labelled_pct": {
+        "nose": 74.6,
+        "left_eye": 64.9,
+        "right_eye": 65.3,
+        "left_ear": 55.5,
+        "right_ear": 56.2,
+        "left_shoulder": 94.1,
+        "right_shoulder": 94.3,
+        "left_elbow": 75.9,
+        "right_elbow": 77.1,
+        "left_wrist": 69.2,
+        "right_wrist": 70.9,
+        "left_hip": 83.7,
+        "right_hip": 83.9,
+        "left_knee": 63.9,
+        "right_knee": 64.0,
+        "left_ankle": 53.5,
+        "right_ankle": 53.5
+      },
+      "upper_only_pct": 31.504333082140167
+    },
+    "val": {
+      "n": 6352,
+      "mean_kpts": 10.739137279596978,
+      "labelled_pct": {
+        "nose": 67.2,
+        "left_eye": 58.3,
+        "right_eye": 58.0,
+        "left_ear": 50.1,
+        "right_ear": 51.3,
+        "left_shoulder": 86.6,
+        "right_shoulder": 86.5,
+        "left_elbow": 68.3,
+        "right_elbow": 68.9,
+        "left_wrist": 62.1,
+        "right_wrist": 63.2,
+        "left_hip": 74.9,
+        "right_hip": 75.3,
+        "left_knee": 55.3,
+        "right_knee": 55.1,
+        "left_ankle": 46.6,
+        "right_ankle": 46.3
+      },
+      "upper_only_pct": 39.971662468513856
+    }
+  },
+  "params_M": {
+    "resnet18": {
+      "backbone": 11.176512,
+      "deconv": 4.19584,
+      "head": 0.004369,
+      "total": 15.376721
+    },
+    "vit_s": {
+      "backbone": 21.688704,
+      "deconv": 2.622464,
+      "head": 0.004369,
+      "total": 24.315537
+    },
+    "mobileone_s1": {
+      "backbone": 3.48384,
+      "deconv": 3.146496,
+      "head": 0.002193,
+      "total": 6.632529
+    }
+  },
+  "resnet18": {
+    "AP": 0.6172565718402684,
+    "mean_oks": 0.7706774317073762,
+    "fail_pct": 12.452770780856422,
+    "fail_fixed_by_swap_pct": 10.366624525916562,
+    "groups": {
+      "1-5 khớp": {
+        "n": 922,
+        "mean_oks": 0.4839811771340164,
+        "fail_pct": 48.15618221258134
+      },
+      "6-10 khớp": {
+        "n": 1775,
+        "mean_oks": 0.7616382778512177,
+        "fail_pct": 11.661971830985914
+      },
+      "11-17 khớp": {
+        "n": 3655,
+        "mean_oks": 0.8473883605203226,
+        "fail_pct": 3.830369357045144
+      },
+      "vừa (< 96² px)": {
+        "n": 3661,
+        "mean_oks": 0.7544321593045222,
+        "fail_pct": 13.247746517344988
+      },
+      "lớn (≥ 96² px)": {
+        "n": 2691,
+        "mean_oks": 0.7927784879195086,
+        "fail_pct": 11.37123745819398
+      }
+    }
+  },
+  "vit_s": {
+    "AP": 0.6510132729863202,
+    "mean_oks": 0.7924941357595926,
+    "fail_pct": 10.28022670025189,
+    "fail_fixed_by_swap_pct": 14.701378254211333,
+    "groups": {
+      "1-5 khớp": {
+        "n": 922,
+        "mean_oks": 0.5345574164302583,
+        "fail_pct": 39.479392624728845
+      },
+      "6-10 khớp": {
+        "n": 1775,
+        "mean_oks": 0.781930485897436,
+        "fail_pct": 9.971830985915494
+      },
+      "11-17 khớp": {
+        "n": 3655,
+        "mean_oks": 0.8626906155754541,
+        "fail_pct": 3.064295485636115
+      },
+      "vừa (< 96² px)": {
+        "n": 3661,
+        "mean_oks": 0.7752919179086837,
+        "fail_pct": 11.199125921879267
+      },
+      "lớn (≥ 96² px)": {
+        "n": 2691,
+        "mean_oks": 0.8158970787369904,
+        "fail_pct": 9.03010033444816
+      }
+    }
+  }
+}

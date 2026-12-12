@@ -1,0 +1,28 @@
+% Thông tin đề tài: chỉ sửa ở đây, trang bìa và tiêu đề PDF tự cập nhật.
+% Khi chép mẫu sang project mới, đây là file đầu tiên cần sửa.
+\newcommand{\TenTruong}{Trường Đại học Sài Gòn}
+\newcommand{\TenKhoa}{Khoa Công nghệ Thông tin}
+\newcommand{\TenMonHoc}{Phân tích và Nhận dạng mẫu}
+\newcommand{\TenDeTai}{SkyPose: điều khiển chim bay bằng tư thế cơ thể}
+\newcommand{\TenNhom}{Nhóm XX}
+\newcommand{\LinkRepo}{https://github.com/SGU-ML25/PatternRecognition}
+\newcommand{\LoaiBaoCao}{Báo cáo đồ án cuối kỳ}
+\newcommand{\CommitNop}{chưa chốt}
+% Tên file PDF xuất ra cạnh main.tex sau mỗi lần build (không gồm đuôi .pdf; để trống {} thì không xuất).
+% Không dùng lệnh LaTeX ở đây, chỉ chữ thường; latexmkrc đọc thẳng dòng này.
+\newcommand{\TenFilePDF}{Nhóm XX - SkyPose}
+% Bản nháp / bản nộp. Nháp: dấu mờ "BẢN NHÁP", hiện \goiy và \chualam.
+% Nộp (\BanNoptrue): không dấu mờ; còn sót \goiy hoặc \chualam thì build báo lỗi.
+\newif\ifBanNop
+\BanNopfalse
+
+\newcommand{\GVHD}{Tên giảng viên}
+\newcommand{\ThoiGian}{TP. Hồ Chí Minh, tháng 12/2026}
+
+% Danh sách sinh viên: mỗi dòng "& Họ tên & MSSV \\" (cột đầu để trống)
+\newcommand{\DanhSachSV}{%
+  & Huỳnh Thanh Tiến & 3123410374 \\
+  & Thành viên 2     & MSSV \\
+  & Thành viên 3     & MSSV \\
+  & Thành viên 4     & MSSV \\
+}

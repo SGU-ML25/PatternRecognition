@@ -1,0 +1,9 @@
+{
+  // LaTeX Workshop: build bằng latexmk + latexmkrc, file trung gian và PDF vào build/.
+  // VS Code chỉ đọc .vscode ở gốc thư mục đang mở: khi mẫu nằm trong <project>/report mà mở cả
+  // <project>, chép file này ra <project>/.vscode/settings.json (xem README mục 1).
+  "latex-workshop.latex.outDir": "%DIR%/build",
+  "latex-workshop.latex.recipe.default": "latexmk (latexmkrc)",
+  "latex-workshop.latex.autoBuild.run": "onSave",
+  "latex-workshop.view.pdf.viewer": "tab"
+}

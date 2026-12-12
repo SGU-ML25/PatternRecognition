@@ -18,12 +18,12 @@ sys.path.insert(0, str(ROOT / "training"))
 def local_latency(ckpt, n=100):
     """ms cho một khung như server chạy thật: batch 2 (ảnh gốc + lật)."""
     import torch
-    from model import PoseNet
+    from model import PoseNet, reparameterize
     dev = "cuda" if torch.cuda.is_available() else "cpu"
     ck = torch.load(ckpt, map_location="cpu", weights_only=False)
     m = PoseNet(ck["backbone"], pretrained=False)
     m.load_state_dict(ck["model"])
-    m = m.eval().to(dev)
+    m = reparameterize(m.eval()).to(dev)
     x = torch.randn(2, 3, 256, 256, device=dev)
     with torch.no_grad(), torch.autocast(dev, enabled=dev == "cuda"):
         for _ in range(10):

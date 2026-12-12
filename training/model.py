@@ -2,10 +2,12 @@
 
   resnet18/34/50  SimpleBaseline (Xiao et al., ECCV 2018): ResNet + 3 lớp deconv
   hrnet_w32       HRNet (Sun et al., CVPR 2019): giữ nhánh độ phân giải cao, head chỉ là conv 1x1
+  mobileone_s1    MobileOne-S1 (Vasu et al., CVPR 2023) + 3 lớp deconv 128 kênh, cho độ trễ thấp;
+                  train nhiều nhánh, khi suy luận gộp nhánh (reparameterize)
   vit_s           kiểu ViTPose (Xu et al., NeurIPS 2022): ViT-S/16 (trọng số DeiT-S) + 2 lớp deconv
 
 Mọi backbone khởi tạo từ ImageNet-1k và dùng chung chuẩn hoá ảnh ImageNet (pose_utils.MEAN/STD).
-hrnet_w32 và vit_s cần thư viện timm.
+hrnet_w32, mobileone_s1 và vit_s cần thư viện timm.
 """
 import torch
 import torch.nn as nn
@@ -18,7 +20,7 @@ RESNETS = {
     "resnet34": (torchvision.models.resnet34, torchvision.models.ResNet34_Weights.IMAGENET1K_V1, 512),
     "resnet50": (torchvision.models.resnet50, torchvision.models.ResNet50_Weights.IMAGENET1K_V1, 2048),
 }
-BACKBONES = [*RESNETS, "hrnet_w32", "vit_s"]
+BACKBONES = [*RESNETS, "hrnet_w32", "mobileone_s1", "vit_s"]
 VIT_PATCH = 16
 
 
@@ -40,6 +42,17 @@ class _HRNet(nn.Module):
 
     def forward(self, x):
         return self.net(x)[0]  # (N, 32, 64, 64)
+
+
+class _MobileOne(nn.Module):
+    def __init__(self, pretrained):
+        super().__init__()
+        import timm
+        self.net = timm.create_model("mobileone_s1.apple_in1k", pretrained=pretrained, features_only=True,
+                                     out_indices=(-1,))
+
+    def forward(self, x):
+        return self.net(x)[0]  # (N, 1280, 8, 8)
 
 
 class _ViT(nn.Module):
@@ -67,6 +80,10 @@ class PoseNet(nn.Module):
             head_ch = deconv_ch
         elif backbone == "hrnet_w32":
             self.backbone, self.deconv, head_ch = _HRNet(pretrained), nn.Identity(), 32  # đã là 64x64
+        elif backbone == "mobileone_s1":
+            self.backbone = _MobileOne(pretrained)
+            self.deconv = _deconv(1280, 3, 128)                        # 8x8 -> 64x64, head hẹp cho nhẹ
+            head_ch = 128
         elif backbone == "vit_s":
             self.backbone = _ViT(pretrained)
             self.deconv = _deconv(384, 2, deconv_ch)                   # 16x16 -> 64x64
@@ -82,6 +99,15 @@ class PoseNet(nn.Module):
 
     def forward(self, x):
         return self.head(self.deconv(self.backbone(x)))
+
+
+def reparameterize(model):
+    """Gộp các nhánh song song của MobileOne thành một conv (chỉ để suy luận, đầu ra không đổi).
+    Gọi sau load_state_dict; model khác không bị ảnh hưởng."""
+    for m in model.modules():
+        if hasattr(m, "reparameterize"):
+            m.reparameterize()
+    return model
 
 
 def vit_param_groups(model, lr, weight_decay=0.1, layer_decay=0.75):

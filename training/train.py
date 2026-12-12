@@ -13,7 +13,7 @@ from pathlib import Path
 import torch
 from torch.utils.data import DataLoader, Subset
 
-from dataset import CocoPoseCrops
+from dataset import AUG_LEVELS, CocoPoseCrops
 from evaluate import coco_ap, pck, predict
 from model import BACKBONES, PoseNet, vit_param_groups
 from pose_utils import normalize_batch
@@ -39,6 +39,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--backbone", default="resnet18", choices=BACKBONES)
     ap.add_argument("--epochs", type=int, default=30)
+    ap.add_argument("--aug", default="full", choices=AUG_LEVELS, help="mức tăng cường (thí nghiệm ablation)")
     ap.add_argument("--bs", type=int, default=32)
     ap.add_argument("--lr", type=float, default=None, help="mặc định: 1e-3 (CNN), 5e-4 (vit_s)")
     ap.add_argument("--max-hours", type=float, default=0,
@@ -68,7 +69,7 @@ def main():
     log(f"config: {vars(args)}")
     log(f"torch {torch.__version__} | GPU: {gpus}")
 
-    train_ds = CocoPoseCrops("train", train=True)
+    train_ds = CocoPoseCrops("train", train=True, aug=args.aug)
     val_ds = CocoPoseCrops("val", train=False)
     if args.limit:
         train_ds = Subset(train_ds, range(min(args.limit, len(train_ds))))

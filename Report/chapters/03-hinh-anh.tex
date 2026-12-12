@@ -1,0 +1,254 @@
+\chapter{Hình ảnh và sơ đồ}
+\label{ch:hinh-anh}
+
+Ảnh đặt trong \texttt{figures/}. Mẫu đã khai báo \verb|\graphicspath{{figures/}}| nên chỉ cần ghi tên file,
+không cần đuôi. Ảnh minh hoạ trong chương này sinh bằng \texttt{scripts/ve\_hinh\_vi\_du.py} --- nên giữ
+script sinh hình trong repo để người khác vẽ lại được.
+
+\section{Một hình}
+
+\begin{lstlisting}[style=latex, caption={Chèn một hình.}]
+\begin{figure}[H]                   % [H]: đặt đúng chỗ (gói float)
+  \centering
+  \includegraphics[width=0.8\textwidth]{vi-du-duong}
+  \caption{Độ chính xác trên tập kiểm định theo epoch.}
+  \label{fig:duong}                 % label luôn đặt SAU caption
+\end{figure}
+\end{lstlisting}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.8\textwidth]{vi-du-duong}
+  \caption{Độ chính xác trên tập kiểm định theo epoch.}
+  \label{fig:duong}
+\end{figure}
+
+Gọi lại trong văn bản: ``như Hình~\ref{fig:duong}, mô hình B hội tụ nhanh hơn''.
+
+\paragraph{Vị trí hình.} \texttt{[H]} ép hình nằm đúng chỗ viết --- dễ đoán nhưng có thể để lại khoảng trắng
+cuối trang. \texttt{[htbp]} để LaTeX tự chọn vị trí đẹp (đầu trang, cuối trang, trang riêng) --- khi đó luôn
+gọi hình bằng số thay vì ``hình dưới đây''.
+
+\paragraph{Kích thước.} Dùng tỷ lệ theo bề rộng trang: \texttt{width=0.5\textbackslash textwidth}; hoặc giới
+hạn cả hai chiều mà giữ tỷ lệ: \texttt{width=\textbackslash textwidth, height=8cm, keepaspectratio}.
+
+\section{Nhiều hình con}
+
+Gói \texttt{subcaption} cho phép đặt nhiều hình trong một \texttt{figure}, mỗi hình có chú thích (a), (b)
+riêng và tham chiếu được riêng.
+
+\begin{lstlisting}[style=latex, caption={Hai hình con cạnh nhau.}]
+\begin{figure}[H]
+  \centering
+  \begin{subfigure}[b]{0.48\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{vi-du-cot}
+    \caption{Biểu đồ cột có thanh sai số}
+    \label{fig:cot}
+  \end{subfigure}
+  \hfill
+  \begin{subfigure}[b]{0.40\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{vi-du-nhiet}
+    \caption{Bản đồ nhiệt}
+    \label{fig:nhiet}
+  \end{subfigure}
+  \caption{Hai kiểu biểu đồ.}
+  \label{fig:hai-hinh}
+\end{figure}
+\end{lstlisting}
+
+\begin{figure}[H]
+  \centering
+  \begin{subfigure}[b]{0.48\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{vi-du-cot}
+    \caption{Biểu đồ cột có thanh sai số}
+    \label{fig:cot}
+  \end{subfigure}
+  \hfill
+  \begin{subfigure}[b]{0.40\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{vi-du-nhiet}
+    \caption{Bản đồ nhiệt}
+    \label{fig:nhiet}
+  \end{subfigure}
+  \caption{Hai kiểu biểu đồ.}
+  \label{fig:hai-hinh}
+\end{figure}
+
+Tham chiếu: Hình~\ref{fig:hai-hinh} gồm Hình~\ref{fig:cot} và Hình~\ref{fig:nhiet}.
+
+\section{Lưới 2\texorpdfstring{$\times$}{x}2}
+
+Bốn hình con: xuống dòng giữa hai hàng bằng một dòng trống hoặc \verb|\par\medskip|.
+
+\begin{figure}[H]
+  \centering
+  \begin{subfigure}{0.45\textwidth}
+    \includegraphics[width=\textwidth]{vi-du-duong}\caption{Đường}
+  \end{subfigure}\hfill
+  \begin{subfigure}{0.45\textwidth}
+    \includegraphics[width=\textwidth]{vi-du-cot}\caption{Cột}
+  \end{subfigure}
+  \par\medskip
+  \begin{subfigure}{0.45\textwidth}
+    \includegraphics[width=\textwidth]{vi-du-phan-tan}\caption{Phân tán}
+  \end{subfigure}\hfill
+  \begin{subfigure}{0.45\textwidth}
+    \centering\includegraphics[width=0.8\textwidth]{vi-du-nhiet}\caption{Nhiệt}
+  \end{subfigure}
+  \caption{Lưới bốn hình con.}
+  \label{fig:luoi}
+\end{figure}
+
+\section{Hình cạnh chữ}
+
+Dùng hai \texttt{minipage} để đặt ảnh nhỏ (logo, ảnh chụp màn hình điện thoại) bên cạnh đoạn giải thích:
+
+\begin{lstlisting}[style=latex, caption={Ảnh cạnh đoạn văn bằng minipage.}]
+\begin{figure}[H]
+  \begin{minipage}[c]{0.3\textwidth}
+    \centering
+    \includegraphics[width=0.8\textwidth]{logoITSGU}
+    \caption{Logo khoa.}
+    \label{fig:logo}
+  \end{minipage}\hfill
+  \begin{minipage}[c]{0.65\textwidth}
+    Đoạn văn giải thích đặt bên phải ...
+  \end{minipage}
+\end{figure}
+\end{lstlisting}
+
+\begin{figure}[H]
+  \begin{minipage}[c]{0.3\textwidth}
+    \centering
+    \includegraphics[width=0.8\textwidth]{logoITSGU}
+    \caption{Logo khoa.}
+    \label{fig:logo}
+  \end{minipage}\hfill
+  \begin{minipage}[c]{0.65\textwidth}
+    Logo này cũng là ảnh trong header mỗi trang và trên trang bìa (lệnh \verb|\logo|). Cách đặt cạnh
+    nhau hợp với ảnh hẹp và cao; với ảnh rộng thì đặt riêng một hình như Mục đầu chương sẽ dễ đọc hơn.
+  \end{minipage}
+\end{figure}
+
+\section{Sơ đồ bằng TikZ}
+
+TikZ vẽ sơ đồ ngay trong LaTeX: chữ trong hình cùng font với thân bài, phóng to không vỡ, sửa bằng văn bản
+và \texttt{git diff} được. Hợp cho sơ đồ khối, pipeline, kiến trúc.
+
+\begin{lstlisting}[style=latex, caption={Sơ đồ khối bằng TikZ.}]
+\begin{figure}[H]
+  \centering
+  \begin{tikzpicture}[
+      khoi/.style={draw, rounded corners, fill=blue!8, minimum width=2.4cm,
+                   minimum height=1cm, align=center},
+      mui/.style={-Stealth, thick}, node distance=1.2cm]
+    \node[khoi] (du-lieu) {Dữ liệu\\thô};
+    \node[khoi, right=of du-lieu] (xu-ly) {Tiền\\xử lý};
+    \node[khoi, right=of xu-ly] (mo-hinh) {Huấn luyện\\mô hình};
+    \node[khoi, right=of mo-hinh, fill=green!10] (danh-gia) {Đánh giá};
+    \draw[mui] (du-lieu) -- (xu-ly);
+    \draw[mui] (xu-ly) -- (mo-hinh);
+    \draw[mui] (mo-hinh) -- (danh-gia);
+    \draw[mui, dashed] (danh-gia.south) -- ++(0,-0.8) -| node[pos=0.25, below]
+          {chỉnh siêu tham số} (mo-hinh.south);
+  \end{tikzpicture}
+  \caption{Pipeline học máy.}
+  \label{fig:pipeline}
+\end{figure}
+\end{lstlisting}
+
+\begin{figure}[H]
+  \centering
+  \begin{tikzpicture}[
+      khoi/.style={draw, rounded corners, fill=blue!8, minimum width=2.4cm,
+                   minimum height=1cm, align=center},
+      mui/.style={-Stealth, thick}, node distance=1.2cm]
+    \node[khoi] (du-lieu) {Dữ liệu\\thô};
+    \node[khoi, right=of du-lieu] (xu-ly) {Tiền\\xử lý};
+    \node[khoi, right=of xu-ly] (mo-hinh) {Huấn luyện\\mô hình};
+    \node[khoi, right=of mo-hinh, fill=green!10] (danh-gia) {Đánh giá};
+    \draw[mui] (du-lieu) -- (xu-ly);
+    \draw[mui] (xu-ly) -- (mo-hinh);
+    \draw[mui] (mo-hinh) -- (danh-gia);
+    \draw[mui, dashed] (danh-gia.south) -- ++(0,-0.8) -| node[pos=0.25, below]
+          {chỉnh siêu tham số} (mo-hinh.south);
+  \end{tikzpicture}
+  \caption{Pipeline học máy.}
+  \label{fig:pipeline}
+\end{figure}
+
+\subsection{Cây và đồ thị}
+
+\begin{figure}[H]
+  \centering
+  \begin{tikzpicture}[
+      level distance=1.3cm,
+      level 1/.style={sibling distance=4.2cm},
+      level 2/.style={sibling distance=1.8cm},
+      nut/.style={circle, draw, fill=orange!15, minimum size=8mm},
+      la/.style={rectangle, draw, fill=gray!10, minimum size=6mm}]
+    \node[nut] {MAX}
+      child {node[nut] {MIN}
+        child {node[la] {3}}
+        child {node[la] {5}}}
+      child {node[nut] {MIN}
+        child {node[la] {2}}
+        child {node[la] {9}}};
+  \end{tikzpicture}
+  \hspace{1.5cm}
+  \begin{tikzpicture}[dinh/.style={circle, draw, fill=blue!10, minimum size=7mm}, >=Stealth]
+    \node[dinh] (a) at (0,0) {A};
+    \node[dinh] (b) at (2,1) {B};
+    \node[dinh] (c) at (2,-1) {C};
+    \node[dinh] (d) at (4,0) {D};
+    \draw[->] (a) -- node[above left] {4} (b);
+    \draw[->] (a) -- node[below left] {2} (c);
+    \draw[->] (c) -- node[right] {1} (b);
+    \draw[->] (b) -- node[above right] {5} (d);
+    \draw[->] (c) -- node[below right] {8} (d);
+  \end{tikzpicture}
+  \caption{Cây trò chơi (trái) và đồ thị có trọng số (phải), vẽ bằng TikZ.}
+  \label{fig:cay-do-thi}
+\end{figure}
+
+Mã của Hình~\ref{fig:cay-do-thi} nằm trong \texttt{chapters/03-hinh-anh.tex}.
+
+\subsection{Đồ thị hàm số}
+
+Không cần gói \texttt{pgfplots}: TikZ vẽ trực tiếp hàm số bằng \texttt{plot}.
+
+\begin{lstlisting}[style=latex, caption={Vẽ hàm sigmoid bằng TikZ.}]
+\begin{tikzpicture}[xscale=0.6, yscale=2.5]
+  \draw[->] (-6,0) -- (6.4,0) node[right] {$x$};
+  \draw[->] (0,-0.1) -- (0,1.2) node[above] {$\sigma(x)$};
+  \draw[dashed, gray] (-6,1) -- (6,1);
+  \draw[thick, blue, domain=-6:6, samples=100] plot (\x, {1/(1+exp(-\x))});
+\end{tikzpicture}
+\end{lstlisting}
+
+\begin{figure}[H]
+  \centering
+  \begin{tikzpicture}[xscale=0.6, yscale=2.5]
+    \draw[->] (-6,0) -- (6.4,0) node[right] {$x$};
+    \draw[->] (0,-0.1) -- (0,1.2) node[above] {$\sigma(x)$};
+    \draw[dashed, gray] (-6,1) -- (6,1) node[right, black] {1};
+    \foreach \t in {-6,-3,3,6} \draw (\t,0.02) -- (\t,-0.02) node[below] {\t};
+    \draw[thick, blue, domain=-6:6, samples=100] plot (\x, {1/(1+exp(-\x))});
+  \end{tikzpicture}
+  \caption{Hàm sigmoid $\sigma(x) = 1/(1+e^{-x})$.}
+  \label{fig:sigmoid}
+\end{figure}
+
+\section{Ảnh PDF và ảnh chụp màn hình}
+
+\begin{itemize}
+  \item Biểu đồ nên xuất \textbf{PDF/SVG} (vector, không vỡ) hoặc PNG $\ge$ 200\,dpi. Từ matplotlib:
+        \texttt{plt.savefig("hinh.pdf")} rồi \verb|\includegraphics{hinh}| như ảnh thường.
+  \item Ảnh chụp màn hình: cắt sát vùng cần xem, lưu PNG (không JPG --- chữ bị nhoè).
+  \item Muốn khung viền quanh ảnh: \verb|\fbox{\includegraphics[...]{...}}|.
+  \item Cắt bớt mép ảnh: \texttt{\textbackslash includegraphics[trim=1cm 0 1cm 0, clip]\{...\}}
+        (trái, dưới, phải, trên).
+\end{itemize}

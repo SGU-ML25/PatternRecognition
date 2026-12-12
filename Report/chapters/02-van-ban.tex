@@ -1,0 +1,140 @@
+\chapter{Văn bản và định dạng}
+\label{ch:van-ban}
+
+\section{Đoạn văn, chương, mục}
+
+Xuống dòng một lần trong mã nguồn \emph{không} tạo đoạn mới; muốn sang đoạn mới phải để \textbf{một dòng
+trống}. Thụt đầu dòng 1\,cm và giãn dòng khoảng 1,5 đã đặt sẵn trong \texttt{preamble.tex}.
+
+\begin{lstlisting}[style=latex, caption={Các cấp tiêu đề.}]
+\chapter{Tên chương}        % CHƯƠNG 1. TÊN CHƯƠNG (in hoa, căn giữa)
+\section{Mục}               % 1.1 Mục
+\subsection{Mục con}        % 1.1.1 Mục con
+\subsubsection{Mục nhỏ}     % 1.1.1.1 (không vào mục lục)
+\paragraph{Đoạn có tên.}    % chữ đậm đầu đoạn, không đánh số
+\section*{Mục không số}     % không đánh số, không vào mục lục
+\end{lstlisting}
+
+\subsection{Ví dụ mục con}
+\subsubsection{Ví dụ mục nhỏ}
+\paragraph{Đoạn có tên.} Dùng khi cần một tiêu đề ngắn ngay đầu đoạn mà không muốn thêm cấp mục.
+
+\section{Nhấn mạnh và cỡ chữ}
+
+\begin{lstlisting}[style=latex]
+\textbf{đậm}, \textit{nghiêng}, \emph{nhấn mạnh}, \underline{gạch chân},
+\texttt{chữ máy}, \textcolor{blue}{màu xanh}, \colorbox{yellow!40}{nền vàng}
+{\small nhỏ} {\large lớn} {\Large lớn hơn}
+\end{lstlisting}
+
+Kết quả: \textbf{đậm}, \textit{nghiêng}, \emph{nhấn mạnh}, \underline{gạch chân}, \texttt{chữ máy},
+\textcolor{blue}{màu xanh}, \colorbox{yellow!40}{nền vàng},
+{\small nhỏ} {\large lớn} {\Large lớn hơn}.
+
+\begin{nhanxet}
+Trong báo cáo khoa học nên dùng \verb|\emph| cho thuật ngữ lần đầu xuất hiện và \verb|\textbf| rất tiết
+kiệm; tránh tô màu chữ trong thân bài.
+\end{nhanxet}
+
+\section{Danh sách}
+
+\begin{lstlisting}[style=latex, caption={Ba loại danh sách và danh sách lồng nhau.}]
+\begin{itemize}                 % gạch đầu dòng
+  \item Mục thứ nhất
+  \item Mục có danh sách con:
+    \begin{enumerate}           % đánh số
+      \item bước một
+      \item bước hai
+    \end{enumerate}
+\end{itemize}
+
+\begin{enumerate}[a)]           % kiểu đánh số a) b) c) (gói enumerate)
+  \item phương án a
+  \item phương án b
+\end{enumerate}
+
+\begin{description}             % thuật ngữ - định nghĩa
+  \item[Epoch] một lượt duyệt hết dữ liệu huấn luyện.
+  \item[Batch] nhóm mẫu xử lý cùng lúc.
+\end{description}
+\end{lstlisting}
+
+Kết quả:
+
+\begin{itemize}
+  \item Mục thứ nhất
+  \item Mục có danh sách con:
+    \begin{enumerate}
+      \item bước một
+      \item bước hai
+    \end{enumerate}
+\end{itemize}
+
+\begin{enumerate}[a)]
+  \item phương án a
+  \item phương án b
+\end{enumerate}
+
+\begin{description}
+  \item[Epoch] một lượt duyệt hết dữ liệu huấn luyện.
+  \item[Batch] nhóm mẫu xử lý cùng lúc.
+\end{description}
+
+\section{Chú thích chân trang và trích đoạn}
+
+\begin{lstlisting}[style=latex]
+Mô hình được huấn luyện trên GPU\footnote{NVIDIA T4 16 GB trên Google Colab.}.
+
+\begin{quote}
+  ``Premature optimization is the root of all evil.'' --- Donald Knuth
+\end{quote}
+\end{lstlisting}
+
+Mô hình được huấn luyện trên GPU\footnote{NVIDIA T4 16\,GB trên Google Colab.}.
+
+\begin{quote}
+  ``Premature optimization is the root of all evil.'' --- Donald Knuth
+\end{quote}
+
+\section{Hộp nổi bật}
+
+Gói \texttt{mdframed} (đã nạp) dùng để làm khung ghi chú, cảnh báo:
+
+\begin{lstlisting}[style=latex]
+\begin{mdframed}[backgroundcolor=blue!5, linecolor=blue!60, linewidth=1pt]
+  \textbf{Lưu ý.} Kết quả dưới đây chạy trên một seed; cần lặp lại với nhiều seed.
+\end{mdframed}
+\end{lstlisting}
+
+\begin{mdframed}[backgroundcolor=blue!5, linecolor=blue!60, linewidth=1pt]
+  \textbf{Lưu ý.} Kết quả dưới đây chạy trên một seed; cần lặp lại với nhiều seed.
+\end{mdframed}
+
+\section{Ký tự đặc biệt và khoảng trắng}
+
+Mười ký tự \verb|# $ % & _ { } ~ ^ \| có nghĩa riêng trong LaTeX, muốn in ra phải viết khác đi:
+
+\begin{table}[H]
+  \centering
+  \small
+  \begin{tabular}{l l l}
+    \toprule
+    \textbf{Muốn in} & \textbf{Viết} & \textbf{Ghi chú} \\
+    \midrule
+    \% & \verb|\%| & \verb|%| đứng một mình là chú thích, phần sau bị bỏ qua \\
+    \_ & \verb|\_| & lỗi hay gặp nhất khi viết tên biến, tên file \\
+    \& \ \# \ \$ & \verb|\& \# \$| & \\
+    \{ \} & \verb|\{ \}| & \\
+    \textbackslash & \verb|\textbackslash| & \\
+    ``trích dẫn'' & \verb|``trích dẫn''| & hai dấu huyền mở, hai nháy đơn đóng \\
+    a -- b,\ a --- b & \verb|a -- b, a --- b| & gạch nối khoảng số; gạch ngang câu \\
+    5\,GB & \verb|5\,GB| & khoảng trắng hẹp giữa số và đơn vị \\
+    Hình~\ref{fig:logo} & \verb|Hình~\ref{...}| & \verb|~| là dấu cách không ngắt dòng \\
+    \bottomrule
+  \end{tabular}
+  \caption{Ký tự đặc biệt.}
+  \label{tab:ky-tu-dac-biet}
+\end{table}
+
+Mã ngắn trong câu viết bằng \verb+\verb|...|+ (in nguyên văn, không cần thoát ký tự, nhưng không dùng được
+trong tiêu đề, chú thích và ô \texttt{tabularx}) hoặc \verb|\texttt{...}| (nhớ thoát \verb|_| thành \verb|\_|). Đường dẫn dài trong \verb|\texttt| được mẫu tự cho phép ngắt dòng sau \texttt{/ \_ . -}.

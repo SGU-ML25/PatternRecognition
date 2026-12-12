@@ -1,0 +1,35 @@
+\chapter{Kết luận và hướng phát triển}
+\label{ch:ket-luan}
+
+\section{Kết quả đạt được}
+\begin{itemize}
+  \item Tự huấn luyện hai model pose: ResNet18 đạt AP 61,8\% và ViT-S đạt AP 65,1\% trên val2017.
+  \item Xây dựng API, tracker, bộ lọc và trò chơi 3D điều khiển bằng cơ thể.
+  \item Bộ phân loại hành động đạt macro-F1 0,876 và đã tích hợp vào server.
+  \item Chuẩn bị MobileOne-S1 làm phương án độ trễ thấp.
+\end{itemize}
+
+\section{Bài học rút ra}
+\begin{itemize}
+  \item \textbf{Phần cứng quyết định cách làm.} Benchmark ngắn đánh giá quá cao tốc độ laptop; huấn luyện dài cần tính
+        theo tốc độ bền vững.
+  \item \textbf{Vùng cắt quan trọng như model.} Với model top-down, cắt sai vùng làm giảm mạnh độ chính xác khi chạy
+        thật.
+  \item \textbf{Số đo trên COCO không phải số đo trong trò chơi.} AP đo với bbox của nhãn, còn khi chơi phải tự tìm
+        vùng người.
+  \item \textbf{Tốc độ ghi dữ liệu ảnh hưởng mọi kết luận} về động tác theo thời gian.
+\end{itemize}
+
+\section{Hạn chế}
+AP còn thấp hơn các model lớn hiện nay; khoảng cách giữa COCO và webcam chưa được đo; nhầm trái--phải vẫn là nguồn lỗi
+đáng kể; phần điều khiển mới đánh giá trên một người, chưa đo trực tiếp trong trò chơi.
+
+\section{Việc tiếp theo}
+\begin{enumerate}
+  \item Huấn luyện đầy đủ MobileOne-S1 và trả lời câu hỏi: đổi bao nhiêu AP để lấy độ trễ thấp hơn.
+  \item Huấn luyện ResNet18 đủ 30 epoch để so sánh công bằng.
+  \item Quay lại dữ liệu ở từ 15 FPS trở lên, thêm 2--4 người, đánh giá bỏ từng người ra.
+  \item Đo độ trễ từ đầu đến cuối và tỉ lệ báo nhầm khi chơi, so sánh ba chế độ điều khiển.
+  \item Làm thí nghiệm bỏ từng phép tăng cường dữ liệu; thử tăng góc xoay.
+  \item Đánh giá trên ảnh webcam có gán nhãn.
+\end{enumerate}

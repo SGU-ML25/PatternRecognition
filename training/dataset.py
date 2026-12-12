@@ -12,9 +12,18 @@ BASE_SIDE = CROP / 1.5 * 1.25   # bbox nằm gọn, chừa 25% lề như SimpleB
 UPPER = list(range(13))         # đầu, vai, tay, hông — giống khung hình webcam
 
 
+# Các mức tăng cường cho thí nghiệm ablation (mức sau gồm cả mức trước)
+AUG_LEVELS = ["none",     # không tăng cường
+              "geom",     # + lật, phóng/thu, dịch, xoay
+              "color",    # + màu và che ngẫu nhiên
+              "full"]     # + nửa người trên (cấu hình mặc định)
+
+
 class CocoPoseCrops(Dataset):
-    def __init__(self, split, train):
-        self.split, self.train = split, train
+    def __init__(self, split, train, aug="full", upper=False):
+        """upper=True (chỉ để đánh giá): mô phỏng webcam, cắt quanh nửa người trên, giữ người thấy >= 4 khớp trên."""
+        assert aug in AUG_LEVELS
+        self.split, self.train, self.aug, self.upper = split, train, aug, upper
         idx = np.load(CROPS / f"{split}_index.npz")
         self.ann_id = idx["ann_id"]
         self.image_id = idx["image_id"]
@@ -22,9 +31,18 @@ class CocoPoseCrops(Dataset):
         self.center = idx["center"]
         self.side = idx["side"]
         self.area = idx["area"]
+        if upper:
+            keep = (self.kps[:, UPPER, 2] > 0).sum(1) >= 4
+            for k in ("ann_id", "image_id", "kps", "center", "side", "area"):
+                setattr(self, k, getattr(self, k)[keep])
 
     def __len__(self):
         return len(self.ann_id)
+
+    def _upper_box(self, kp):
+        pts = kp[[j for j in UPPER if kp[j, 2] > 0], :2]
+        lo, hi = pts.min(0), pts.max(0)
+        return (lo + hi) / 2, max(float((hi - lo).max()) * 1.5, 48.0)
 
     def _augment_box(self, kp):
         c = np.array([CROP / 2, CROP / 2], np.float32)
@@ -32,11 +50,8 @@ class CocoPoseCrops(Dataset):
         vis = kp[:, 2] > 0
         # Half-body: chỉ lấy nửa người trên -> mô phỏng webcam
         up = [j for j in UPPER if vis[j]]
-        if np.random.rand() < 0.4 and len(up) >= 4:
-            pts = kp[up, :2]
-            lo, hi = pts.min(0), pts.max(0)
-            c = (lo + hi) / 2
-            side = max(float((hi - lo).max()) * 1.5, 48.0)
+        if self.aug == "full" and np.random.rand() < 0.4 and len(up) >= 4:
+            c, side = self._upper_box(kp)
         side *= np.random.uniform(0.7, 1.35)
         c = c + np.random.uniform(-0.1, 0.1, 2) * side
         rot = np.random.uniform(-30, 30) if np.random.rand() < 0.6 else 0.0
@@ -59,8 +74,10 @@ class CocoPoseCrops(Dataset):
     def __getitem__(self, i):
         img = cv2.imread(str(CROPS / self.split / f"{self.ann_id[i]}.jpg"))
         kp = self.kps[i].copy()
-        if self.train:
+        if self.train and self.aug != "none":
             c, side, rot, flip = self._augment_box(kp)
+        elif self.upper:
+            (c, side), rot, flip = self._upper_box(kp), 0.0, False
         else:
             c, side, rot, flip = np.array([CROP / 2, CROP / 2]), BASE_SIDE, 0.0, False
         M = square_affine(c, side, INPUT_SIZE, rot, flip)
@@ -69,7 +86,7 @@ class CocoPoseCrops(Dataset):
         vis = kp[:, 2].copy()
         if flip:
             kp_in, vis = kp_in[FLIP_INDEX], vis[FLIP_INDEX]
-        if self.train:
+        if self.train and self.aug in ("color", "full"):
             inp = self._color(inp)
         hm, w = make_heatmaps(kp_in, vis)
         return (torch.from_numpy(to_uint8_chw(inp)), torch.from_numpy(hm), torch.from_numpy(w),

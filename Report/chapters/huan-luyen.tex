@@ -1,0 +1,125 @@
+\chapter{Kiến trúc và huấn luyện model}
+\label{ch:huan-luyen}
+
+\section{Khung chung}
+Mọi model đều có ba phần: backbone trích đặc trưng, phần phóng to (deconvolution) và một lớp $1\times1$ sinh 17
+heatmap $64\times64$.
+Nhờ dùng chung dữ liệu, loss và cách giải mã, khác biệt kết quả chủ yếu đến từ backbone.
+
+\begin{table}[H]
+  \centering
+  \caption{Kích thước tensor (kênh $\times$ cao $\times$ rộng) qua từng phần, đầu vào $3\times256\times256$}
+  \label{tab:tensor}
+  \begin{tabular}{l c c c}
+    \toprule
+    \textbf{Phần} & \textbf{ResNet18} & \textbf{ViT-S} & \textbf{MobileOne-S1} \\
+    \midrule
+    Sau backbone & $512\times8\times8$ & $384\times16\times16$ & $1280\times8\times8$ \\
+    Số lớp deconv & 3 (256 kênh) & 2 (256 kênh) & 3 (128 kênh) \\
+    Sau deconv & $256\times64\times64$ & $256\times64\times64$ & $128\times64\times64$ \\
+    Đầu ra & $17\times64\times64$ & $17\times64\times64$ & $17\times64\times64$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{table}[H]
+  \centering
+  \caption{Số tham số từng phần khi suy luận (triệu)}
+  \label{tab:tham-so}
+  \begin{tabular}{l r r r r}
+    \toprule
+    \textbf{Model} & \textbf{Backbone} & \textbf{Deconv} & \textbf{Đầu ra} & \textbf{Tổng} \\
+    \midrule
+    ResNet18 & 11,18 & 4,20 & 0,004 & 15,38 \\
+    ViT-S & 21,69 & 2,62 & 0,004 & 24,32 \\
+    MobileOne-S1 & 3,48 & 3,15 & 0,002 & 6,63 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Ở MobileOne-S1, phần deconvolution gần bằng cả backbone, nên phần này đã được thu hẹp còn 128 kênh.
+Với ViT-S, ảnh $256\times256$ chia thành mảnh $16\times16$ cho 256 token; mã hoá vị trí của trọng số $224\times224$
+được nội suy sang kích thước mới. Mã nguồn còn hỗ trợ ResNet34, ResNet50 và HRNet-W32 nhưng chưa huấn luyện.
+
+\section{Cấu hình}
+\begin{table}[H]
+  \centering
+  \caption{Cấu hình huấn luyện}
+  \label{tab:cau-hinh}
+  \begin{tabularx}{\textwidth}{l X X X}
+    \toprule
+    \textbf{Mục} & \textbf{ResNet18} & \textbf{ViT-S} & \textbf{MobileOne-S1} \\
+    \midrule
+    Số epoch & 20 & 30 & 30 (dự kiến) \\
+    Batch & 128 & 128 & 128 (dự kiến) \\
+    Learning rate & $10^{-3}$ & $5\cdot10^{-4}$ & $10^{-3}$ \\
+    Weight decay & $10^{-4}$ & 0,1 & $10^{-4}$ \\
+    Cắt gradient & không & chuẩn 1,0 & không \\
+    Số vòng lặp / epoch & 995 & 995 & 995 \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+Riêng ViT-S, learning rate giảm dần về các tầng đầu như trong ViTPose: tầng $l$ (trong 12 khối) dùng
+$\eta_l = \eta_0 \cdot 0{,}75^{\,13-l}$, vì các tầng đầu đã học tốt từ ImageNet và chỉ cần điều chỉnh nhẹ.
+Bias, tham số chuẩn hoá và mã hoá vị trí không bị suy giảm trọng số. ViT-S còn dùng drop-path 0,1.
+
+\begin{algorithm}[H]
+  \caption{Vòng huấn luyện}
+  \begin{algorithmic}[1]
+    \FOR{mỗi epoch}
+      \FOR{mỗi batch $(x, H, w)$}
+        \STATE chuẩn hoá $x$ trên GPU
+        \STATE $\hat H \leftarrow f_\theta(x)$ với độ chính xác fp16
+        \STATE tính loss có trọng số, lan truyền ngược có co giãn gradient
+        \STATE cập nhật $\theta$ bằng AdamW, cập nhật learning rate
+      \ENDFOR
+      \STATE đánh giá trên val: COCO AP, PCK
+      \STATE lưu \texttt{last.pt}; nếu AP cao nhất thì lưu \texttt{best.pt}
+    \ENDFOR
+  \end{algorithmic}
+\end{algorithm}
+
+\section{Tối ưu pipeline}
+\begin{itemize}
+  \item Cắt người trước một lần, khi huấn luyện chỉ đọc ảnh $320\times320$.
+  \item Biến đổi màu tính trực tiếp trên số nguyên 8 bit bằng OpenCV, nhanh hơn khoảng 6 lần so với tính trên số thực.
+  \item Chuẩn hoá ảnh trên GPU để giảm tải CPU và băng thông.
+  \item Dùng hai GPU qua \texttt{DataParallel}, bố trí bộ nhớ \texttt{channels\_last}.
+  \item Lưu checkpoint đầy đủ (model, optimizer, scheduler) để huấn luyện tiếp, và tự dừng gọn trước giới hạn thời
+        gian của phiên Kaggle.
+\end{itemize}
+
+\section{Nhật ký huấn luyện}
+\subsection{Thử trên laptop}
+Lần huấn luyện đầu chạy trên laptop GPU RTX A2000 4\,GB.
+Sau 3 epoch, AP lần lượt đạt 37,0\%, 44,7\% và 48,3\%, mỗi epoch mất khoảng 32 phút.
+Khi chạy lâu, GPU bị giới hạn công suất còn 20\,W và CPU nóng 93--98\,°C, tốc độ giảm mạnh.
+Vì vậy nhóm chuyển sang Kaggle.
+
+\subsection{Trên Kaggle (2 GPU T4)}
+Notebook thực hiện lần lượt: tải mã nguồn từ GitHub, tìm dữ liệu COCO, cắt người, huấn luyện, đánh giá, vẽ biểu đồ
+và đóng gói log cùng mã commit. Nhờ vậy mỗi kết quả đều truy được về đúng phiên bản mã.
+Mỗi epoch của cả ResNet18 và ViT-S mất khoảng 16 phút.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{duong-cong-train.png}
+  \caption{Loss huấn luyện và AP trên val2017 của hai model đã huấn luyện}
+  \label{fig:duong-cong}
+\end{figure}
+
+\input{chapters/bang/epoch}
+
+Cả hai model tăng nhanh trong 5 epoch đầu rồi chậm dần; phần tăng cuối đi cùng lúc learning rate giảm về 0.
+ResNet18 đạt 57,5\% sau 10 epoch và chỉ thêm khoảng 4,3 điểm trong 10 epoch sau.
+ViT-S gần như đi ngang từ epoch 25, cho thấy 30 epoch đã đủ cho cấu hình này.
+Ở cùng epoch 20, ViT-S đạt 64,0\% so với 61,8\% của ResNet18; cần lưu ý ViT-S chạy lịch cosine 30 epoch nên lúc đó
+learning rate chưa giảm hết.
+
+\subsection{MobileOne-S1}
+Mã huấn luyện và notebook cho MobileOne-S1 đã sẵn sàng và đã chạy thử 1 epoch trên 640 mẫu để kiểm tra pipeline
+(huấn luyện, đánh giá, gộp nhánh, nạp vào server).
+Phép gộp nhánh giảm số tham số từ 6,69 xuống 6,63 triệu, đầu ra sai khác tối đa khoảng $2\cdot10^{-8}$.
+
+\chuatrienkhai{MobileOne-S1 chưa được huấn luyện đầy đủ, nên chưa có số liệu độ chính xác.}

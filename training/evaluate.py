@@ -13,7 +13,7 @@ from pycocotools.cocoeval import COCOeval
 from torch.utils.data import DataLoader
 
 from dataset import CROP, CocoPoseCrops
-from model import PoseNet
+from model import PoseNet, reparameterize
 from pose_utils import FLIP_INDEX, KEYPOINTS, decode_heatmaps, heatmap_to_input, normalize_batch
 
 from paths import ANN_DIR, ROOT
@@ -115,6 +115,7 @@ def main():
     ck = torch.load(args.ckpt, map_location="cpu", weights_only=False)
     model = PoseNet(ck["backbone"], pretrained=False)
     model.load_state_dict(ck["model"])
+    reparameterize(model.eval())
     model.to(device).to(memory_format=torch.channels_last)
     ds = CocoPoseCrops("val", train=False)
     xy, conf = predict(model, ds, device, flip=not args.no_flip)
@@ -123,6 +124,11 @@ def main():
            "params_M": sum(p.numel() for p in model.parameters()) / 1e6,
            "coco": coco_ap(ds, xy, conf), "pck": pck(ds, xy),
            "latency_ms_fp16_bs1": speed(model, device)}
+    # Mô phỏng webcam: cắt quanh nửa người trên. Chỉ báo PCK khớp điều khiển (khớp chân nằm ngoài khung).
+    up = CocoPoseCrops("val", train=False, upper=True)
+    up_xy, _ = predict(model, up, device, flip=not args.no_flip)
+    res["upper_body"] = {"num_instances": len(up),
+                         **{k: v["control_joints"] for k, v in pck(up, up_xy).items()}}
     Path(args.out).parent.mkdir(parents=True, exist_ok=True)
     json.dump(res, open(args.out, "w"), indent=2, ensure_ascii=False)
     print(json.dumps({k: v for k, v in res.items() if k != "pck"}, indent=2))

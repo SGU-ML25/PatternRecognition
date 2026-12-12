@@ -1,0 +1,343 @@
+\chapter{Thực nghiệm và đánh giá}
+\label{ch:thuc-nghiem}
+
+\section{Thiết lập}
+Model pose được đánh giá trên val2017 (6.352 người), dùng bbox của nhãn và flip-test.
+Đây là điều kiện thuận lợi hơn khi chạy thật, vì webcam không có bbox sẵn.
+``Khớp điều khiển'' là 8 khớp thân trên: vai, khuỷu, cổ tay, hông.
+
+\section{Độ chính xác của model pose}
+\begin{table}[H]
+  \centering
+  \small
+  \caption{Các chỉ số COCO trên val2017 (\%)}
+  \label{tab:ap}
+  \begin{tabular}{l c c c c c c c c}
+    \toprule
+    \textbf{Model} & \textbf{AP} & \textbf{AP50} & \textbf{AP75} & \textbf{AP\textsubscript{M}} &
+    \textbf{AP\textsubscript{L}} & \textbf{AR} & \textbf{AR50} & \textbf{AR75} \\
+    \midrule
+    ResNet18 & 61,8 & 86,3 & 69,3 & 59,5 & 65,5 & 65,6 & 87,5 & 72,5 \\
+    ViT-S    & 65,1 & 88,3 & 72,9 & 63,0 & 69,0 & 68,9 & 89,8 & 75,8 \\
+    MobileOne-S1 & \multicolumn{8}{c}{chưa huấn luyện} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{table}[H]
+  \centering
+  \caption{PCK (\%) ở ba ngưỡng}
+  \label{tab:pck}
+  \begin{tabular}{l cc cc cc}
+    \toprule
+    & \multicolumn{2}{c}{\textbf{@0.05}} & \multicolumn{2}{c}{\textbf{@0.1}} & \multicolumn{2}{c}{\textbf{@0.2}} \\
+    \textbf{Model} & chung & điều khiển & chung & điều khiển & chung & điều khiển \\
+    \midrule
+    ResNet18 & 78,5 & 73,3 & 89,5 & 88,0 & 94,7 & 94,5 \\
+    ViT-S    & 80,8 & 75,7 & 91,1 & 89,5 & 95,8 & 95,5 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+ViT-S cao hơn ResNet18 3,3 điểm AP, nhưng được huấn luyện nhiều hơn 10 epoch nên so sánh chưa hoàn toàn công bằng.
+Khoảng cách giữa AP50 (trên 86\%) và AP75 (khoảng 70\%) cho thấy model thường tìm đúng khớp nhưng chưa thật chính xác
+về vị trí. Người cỡ lớn được nhận tốt hơn người cỡ vừa khoảng 6 điểm.
+
+\subsection{Theo từng khớp}
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{pck-tung-khop.png}
+  \caption{PCK@0.1 theo từng khớp}
+  \label{fig:pck}
+\end{figure}
+
+\input{chapters/bang/tung-khop}
+
+Khớp ở đầu dễ nhất vì ít biến dạng. Cổ tay, hông, cổ chân khó hơn: cổ tay chuyển động nhiều và hay bị che, hông
+không có điểm mốc rõ trên quần áo.
+Với bài toán điều khiển, cổ tay là khớp quan trọng nhất và đạt khoảng 85--88\% ở ngưỡng 0,1; vì vậy bộ điều khiển có
+phương án dự phòng dùng khuỷu tay.
+
+\section{Phân tích lỗi}
+Với mỗi người trong val2017, tính OKS theo công thức~\ref{eq:oks} và coi là thất bại khi OKS dưới 0,5.
+ResNet18 thất bại ở 12,5\% số người (OKS trung bình 0,771), ViT-S ở 10,3\% (0,792).
+
+\begin{table}[H]
+  \centering
+  \caption{Tỉ lệ thất bại (\%) theo nhóm mẫu}
+  \label{tab:loi}
+  \begin{tabular}{l r r r}
+    \toprule
+    \textbf{Nhóm} & \textbf{Số người} & \textbf{ResNet18} & \textbf{ViT-S} \\
+    \midrule
+    1--5 khớp được gán & 922 & 48,2 & 39,5 \\
+    6--10 khớp được gán & 1.775 & 11,7 & 10,0 \\
+    11--17 khớp được gán & 3.655 & 3,8 & 3,1 \\
+    \midrule
+    Người cỡ vừa (dưới $96^2$ px) & 3.661 & 13,2 & 11,2 \\
+    Người cỡ lớn & 2.691 & 11,4 & 9,0 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Yếu tố quyết định là số khớp nhìn thấy: khi người bị che hoặc cắt còn 1--5 khớp, gần một nửa số ca thất bại, trong
+khi nhóm thấy rõ chỉ khoảng 3--4\%. Đây cũng là nhóm mà ViT-S cải thiện nhiều nhất.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{du-doan-tot.png}
+  \caption{Một số ca dự đoán tốt (chỉ vẽ các khớp có nhãn)}
+  \label{fig:tot}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{du-doan-sai.png}
+  \caption{Một số ca ViT-S có OKS dưới 0,3}
+  \label{fig:sai}
+\end{figure}
+
+Các ca sai trong hình~\ref{fig:sai} gồm ảnh đông người đứng sát nhau, tư thế lộn ngược (vượt xa mức xoay $30^\circ$
+khi tăng cường) và khung xương nhìn gần đúng nhưng OKS thấp.
+Để kiểm tra dạng cuối, nhóm đổi nhãn trái--phải của dự đoán rồi tính lại: 10,4\% ca thất bại của ResNet18 và
+14,7\% của ViT-S đạt OKS từ 0,5 trở lên. Như vậy nhầm trái--phải là một nguồn lỗi đáng kể, và với trò chơi nó có thể
+làm đảo hướng rẽ.
+
+\section{Độ trễ suy luận}
+\begin{table}[H]
+  \centering
+  \caption{Trung vị thời gian chạy model trên laptop (RTX A2000), batch 2 do flip-test}
+  \label{tab:do-tre}
+  \begin{tabular}{l r r r r}
+    \toprule
+    \textbf{Model} & \textbf{Tham số (triệu)} & \textbf{GPU fp16 (ms)} & \textbf{CPU (ms)} & \textbf{AP (\%)} \\
+    \midrule
+    ResNet18     & 15,4 & 3,7 & 56 & 61,8 \\
+    ViT-S        & 24,3 & 5,4 & 95 & 65,1 \\
+    MobileOne-S1 & 6,6  & 2,6 & 30 & --- \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Số đo chỉ tính phần model, trong một lần chạy ngắn (\texttt{Report/scripts/do\_toc\_do.py}); khi chạy lâu laptop bị
+giảm xung nên có thể chậm hơn.
+Trên GPU, cả ba đều chỉ chiếm một phần nhỏ của ngân sách 33\,ms, nên chọn ViT-S là hợp lý.
+Trên CPU, chỉ MobileOne-S1 đạt gần 33\,ms.
+
+\chuatrienkhai{Chưa đo độ trễ từ đầu đến cuối (webcam, mã hoá JPEG, mạng, lọc, hiển thị).}
+
+\section{Flip-test và cắt hai lượt}
+Với ResNet18, flip-test tăng AP từ 60,3\% lên 61,7\% (lần đo riêng trên laptop), đổi lại phải xử lý batch gấp đôi.
+Thí nghiệm thứ hai chạy trên 500 ảnh val chỉ có một người, không dùng bbox của nhãn: lượt một đưa cả ảnh vào,
+lượt hai cắt lại quanh các khớp tìm được.
+
+\begin{table}[H]
+  \centering
+  \caption{Ảnh hưởng của việc cắt lại vùng người (ResNet18, có flip-test)}
+  \label{tab:hai-luot}
+  \begin{tabular}{l c c c}
+    \toprule
+    \textbf{Cách làm} & \textbf{OKS trung bình} & \textbf{OKS $>$ 0,5} & \textbf{OKS $>$ 0,75} \\
+    \midrule
+    Một lượt & 0,547 & 60,2\% & 46,6\% \\
+    Hai lượt, vùng cắt theo 13 khớp & 0,591 & 68,8\% & 53,0\% \\
+    Hai lượt, vùng cắt theo 17 khớp & 0,617 & 68,2\% & 58,4\% \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Vùng cắt đúng quan trọng không kém model: chỉ cắt lại đã tăng OKS trung bình 0,07.
+Đây là cơ sở để server theo dõi vùng người giữa các khung và cắt theo cả 17 khớp.
+
+\section{Phân loại hành động}
+\subsection{Kết quả kiểm chéo}
+\begin{table}[H]
+  \centering
+  \caption{Macro-F1 (LOSO) theo độ dài cửa sổ và model}
+  \label{tab:hanh-dong}
+  \begin{tabular}{l c c c c c}
+    \toprule
+    \textbf{Cửa sổ} & \textbf{Cửa sổ dùng được} & \textbf{LogReg} & \textbf{SVM} & \textbf{RF} & \textbf{MLP} \\
+    \midrule
+    0,4\,s & 525 (8\%)    & 0,861 & 0,846 & 0,876 & 0,822 \\
+    0,6\,s & 1.046 (17\%) & 0,801 & 0,794 & 0,806 & 0,791 \\
+    0,8\,s & 1.919 (31\%) & 0,822 & 0,838 & 0,849 & 0,827 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Random Forest tốt nhất ở cả ba độ dài. Chênh lệch giữa các mô hình không quá 0,05, tức là với lượng dữ liệu này, đặc
+trưng quan trọng hơn lựa chọn mô hình. Cấu hình được chọn (RF, 0,4\,s) đạt độ chính xác 0,886.
+
+\input{chapters/bang/theo-lop}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.7\textwidth]{nham-lan-hanh-dong.png}
+  \caption{Ma trận nhầm lẫn của cấu hình được chọn}
+  \label{fig:nham-lan}
+\end{figure}
+
+Lỗi lớn nhất là \texttt{dive} bị nhận thành \texttt{flap}: cả hai đều là tay đi xuống, cửa sổ ngắn khó phân biệt
+``khép tay rồi giữ'' với ``đập tay xuống''. Lớp \texttt{right} hay bị nhầm thành \texttt{idle} trong khi \texttt{left}
+gần như không, có thể do người quay nghiêng phải với biên độ nhỏ hơn.
+
+\subsection{Đánh giá công thức theo từng lệnh}
+Thí nghiệm này và hai thí nghiệm sau dùng cửa sổ 0,5\,s, nên không so trực tiếp được với
+bảng~\ref{tab:hanh-dong}. Ngưỡng ``mặc định'' lấy từ hằng số trong mã; ngưỡng ``chọn'' tìm bằng lưới trên các lần quay
+còn lại rồi kiểm trên lần bị giữ ra.
+
+\begin{table}[H]
+  \centering
+  \caption{Công thức tay theo từng lệnh}
+  \label{tab:cong-thuc-lenh}
+  \begin{tabular}{l cc cc cc}
+    \toprule
+    & \multicolumn{2}{c}{\textbf{Precision}} & \multicolumn{2}{c}{\textbf{Recall}} & \multicolumn{2}{c}{\textbf{F1}} \\
+    \textbf{Lệnh} & mặc định & chọn & mặc định & chọn & mặc định & chọn \\
+    \midrule
+    \texttt{idle}  & 0,610 & 0,562 & 0,943 & 0,972 & 0,741 & 0,712 \\
+    \texttt{left}  & 0,810 & 0,853 & 0,720 & 0,740 & 0,763 & 0,792 \\
+    \texttt{right} & 0,842 & 0,915 & 0,707 & 0,674 & 0,769 & 0,776 \\
+    \texttt{flap}  & 0,000 & 0,000 & 0,000 & 0,000 & 0,000 & 0,000 \\
+    \texttt{dive}  & 0,649 & 0,721 & 0,744 & 0,604 & 0,693 & 0,658 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+Tinh chỉnh ngưỡng không cải thiện macro-F1 (0,593 so với 0,588), nghĩa là giới hạn nằm ở cách biểu diễn chứ không ở
+ngưỡng.
+
+\subsection{So với mô hình học}
+\begin{table}[H]
+  \centering
+  \caption{Công thức tay so với mô hình học trên 7 đặc trưng}
+  \label{tab:cong-thuc-vs-ml}
+  \begin{tabular}{l c c c c}
+    \toprule
+    \textbf{Phương pháp} & \textbf{Accuracy} & \textbf{Macro-F1} & \textbf{F1 vỗ cánh} & \textbf{Báo nhầm khi đứng yên} \\
+    \midrule
+    Công thức tay & 0,657 & 0,588 & 0,000 & 2,8\% \\
+    Logistic Regression & 0,779 & 0,763 & 0,746 & 8,5\% \\
+    SVM (RBF) & 0,805 & 0,794 & 0,784 & 9,8\% \\
+    Random Forest & 0,804 & 0,792 & 0,780 & 10,4\% \\
+    MLP & 0,791 & 0,779 & 0,757 & 10,7\% \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Model học tốt hơn rõ ở lớp vỗ cánh, đổi lại báo nhầm nhiều hơn khi đứng yên.
+Công thức không nhận được lần vỗ nào trên dữ liệu này. Một nguyên nhân có thể là tốc độ quay chỉ khoảng 4--5 FPS, quá
+thấp để ước lượng vận tốc tay; điều này chưa được kiểm chứng.
+
+\subsection{Độ quan trọng của đặc trưng}
+\begin{table}[H]
+  \centering
+  \caption{Mức giảm macro-F1 của Random Forest (7 đặc trưng, F1 gốc 0,791)}
+  \label{tab:quan-trong}
+  \begin{tabular}{l r r}
+    \toprule
+    \textbf{Đặc trưng} & \textbf{Bỏ hẳn (ablation)} & \textbf{Xáo trộn (permutation)} \\
+    \midrule
+    Độ nghiêng (\texttt{roll}) & 0,006 & 0,081 \\
+    Góc cánh trái (\texttt{wing\_l}) & 0,001 & 0,066 \\
+    Góc cánh phải (\texttt{wing\_r}) & 0,001 & 0,032 \\
+    Độ dang (\texttt{spread}) & 0,007 & 0,017 \\
+    Vận tốc (\texttt{v}) & 0,000 & $-0{,}001$ \\
+    Độ thấp (\texttt{below}) & $-0{,}006$ & $-0{,}005$ \\
+    Độ nâng (\texttt{elev}) & $-0{,}008$ & $-0{,}003$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+Bỏ từng đặc trưng gần như không ảnh hưởng vì các đặc trưng trùng thông tin nhau, nhưng khi xáo trộn thì độ nghiêng và
+góc cánh được model dựa vào nhiều nhất. Vận tốc hầu như không đóng góp, phù hợp với nhận định dữ liệu 5 FPS không đủ
+để đo vận tốc.
+
+\subsection{Đổi khoảng cách}
+\begin{table}[H]
+  \centering
+  \caption{Macro-F1 khi huấn luyện ở một khoảng cách và kiểm tra ở khoảng cách khác (Random Forest)}
+  \label{tab:khoang-cach}
+  \begin{tabular}{l c c c c}
+    \toprule
+    \textbf{Kịch bản} & \textbf{Pixel thô} & \textbf{Dời tâm} & \textbf{Dời tâm + chia vai} & \textbf{7 đặc trưng} \\
+    \midrule
+    1 m $\to$ 2 m & 0,858 & 0,855 & 0,834 & 0,880 \\
+    2 m $\to$ 1 m & 0,730 & 0,726 & 0,751 & 0,644 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Chuẩn hoá không phải lúc nào cũng có lợi: chiều 2\,m $\to$ 1\,m, bộ 7 đặc trưng còn kém hơn toạ độ thô.
+Chiều này khó hơn với mọi cách biểu diễn, có thể vì ở 1\,m tay hay ra khỏi khung.
+Với một người và ít lần quay, chưa thể kết luận cách biểu diễn nào tốt nhất.
+
+\section{So sánh bộ lọc tín hiệu}
+Các bộ lọc được chạy lại trên chuỗi khớp thô đã ghi; độ rung đo ở đoạn đứng yên, độ trễ đo ở đoạn chuyển động.
+
+\begin{table}[H]
+  \centering
+  \caption{Một số cấu hình lọc tiêu biểu}
+  \label{tab:bo-loc}
+  \small
+  \begin{tabular}{l r r r r}
+    \toprule
+    & \multicolumn{2}{c}{\textbf{Độ nâng tay}} & \multicolumn{2}{c}{\textbf{Độ nghiêng}} \\
+    \textbf{Bộ lọc} & rung ($S$) & trễ (ms) & rung ($^\circ$) & trễ (ms) \\
+    \midrule
+    Không lọc & 0,096 & 0 & 2,86 & 0 \\
+    EMA, $\alpha=0{,}5$ & 0,079 & 52 & 2,52 & 112 \\
+    EMA, $\alpha=0{,}25$ & 0,067 & 115 & 2,50 & 293 \\
+    One-Euro, $f_{c,\min}=0{,}3$, $\beta=0$ & 0,070 & 103 & 2,55 & 262 \\
+    One-Euro, $f_{c,\min}=1$, $\beta=3$ (đang dùng) & 0,091 & 15 & 2,70 & 58 \\
+    Kalman, $q=0{,}3$ & 0,096 & 2 & 2,85 & 0 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{so-sanh-bo-loc.png}
+  \caption{Đánh đổi giữa độ rung và độ trễ}
+  \label{fig:bo-loc}
+\end{figure}
+
+Lọc càng mạnh thì rung càng ít nhưng trễ càng lớn. Cấu hình đang dùng ưu tiên độ trễ thấp: chỉ giảm rung khoảng 6\%
+nhưng thêm rất ít trễ. Số đo lấy trên dữ liệu khoảng 5 FPS nên cần kiểm tra lại ở tốc độ cao hơn.
+
+\section{Mức độ tách lớp}
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{phan-bo-lop.png}
+  \caption{Chiếu vector đặc trưng của 966 cửa sổ xuống mặt phẳng (PCA và t-SNE)}
+  \label{fig:phan-bo}
+\end{figure}
+Hai thành phần chính đầu giữ khoảng 48\% phương sai; hệ số silhouette theo nhãn là 0,17, tức các lớp còn chồng lấn
+đáng kể trong không gian đặc trưng, nên cần bộ phân loại phi tuyến hoặc đặc trưng tốt hơn.
+
+\section{Trả lời các câu hỏi nghiên cứu}
+\begin{table}[H]
+  \centering
+  \caption{Tóm tắt câu trả lời ở thời điểm hiện tại}
+  \label{tab:tra-loi}
+  \begin{tabularx}{\textwidth}{l X}
+    \toprule
+    \textbf{Câu hỏi} & \textbf{Trả lời} \\
+    \midrule
+    Q1 & PCK@0.1 trên khớp điều khiển đạt 88,0--89,5\% với bbox của nhãn. \\
+    Q2 & ViT-S chính xác hơn ResNet18 nhưng chậm hơn; MobileOne-S1 nhanh nhất, chưa biết độ chính xác. \\
+    Q3 & Mô hình học tốt hơn, nhất là ở động tác vỗ cánh; công thức ít báo nhầm hơn. \\
+    Q4 & Chưa kết luận được: kết quả khác nhau theo chiều đổi khoảng cách. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\section{Hạn chế của đánh giá}
+\begin{itemize}
+  \item Dữ liệu hành động chỉ của một người, chưa kiểm tra trên người lạ.
+  \item Tốc độ quay 3,6--5,5 FPS làm mất 69--92\% số cửa sổ; con số 0,876 có thể lạc quan và không so được giữa các
+    độ dài cửa sổ.
+  \item Model hành động học ở khoảng 5 FPS nhưng khi chơi tốc độ cao hơn, phân bố đặc trưng vận tốc có thể lệch.
+  \item Các cửa sổ trượt chồng lên nhau, số mẫu độc lập ít hơn số cửa sổ.
+  \item Nhãn gán theo lịch nhắc, không có video để kiểm tra lại.
+  \item Model pose chỉ được chọn \texttt{best.pt} theo AP trên chính tập val dùng để báo cáo.
+\end{itemize}

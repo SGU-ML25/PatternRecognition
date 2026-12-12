@@ -1,0 +1,91 @@
+\chapter{Tham chiếu chéo và trích dẫn}
+\label{ch:tham-chieu}
+
+\section{Tham chiếu chéo}
+
+Đặt \verb|\label{...}| ngay sau thứ được đánh số (chương, mục, \textbf{sau} \verb|\caption|, trong
+\texttt{equation}), rồi gọi bằng \verb|\ref{...}|. Số tự cập nhật khi thêm bớt nội dung, và mọi tham chiếu là
+liên kết bấm được trong PDF.
+
+\begin{table}[H]
+  \centering
+  \small
+  \begin{tabular}{l l l}
+    \toprule
+    \textbf{Loại} & \textbf{Tiền tố nhãn} & \textbf{Ví dụ trong tài liệu này} \\
+    \midrule
+    Chương & \texttt{ch:} & Chương~\ref{ch:hinh-anh} \\
+    Mục & \texttt{sec:} & Mục~\ref{sec:trich-dan} \\
+    Hình & \texttt{fig:} & Hình~\ref{fig:pipeline}, Hình~\ref{fig:cot} \\
+    Bảng & \texttt{tab:} & Bảng~\ref{tab:gop-o} \\
+    Công thức & \texttt{eq:} & công thức~\eqref{eq:uct} \\
+    Thuật toán & \texttt{alg:} & Thuật toán~\ref{alg:negamax} \\
+    Đoạn mã & \texttt{lst:} & Đoạn mã~\ref{lst:random} \\
+    Phụ lục & \texttt{app:} & Phụ lục~\ref{app:checklist} \\
+    Trang & & trang~\pageref{fig:pipeline} \\
+    \bottomrule
+  \end{tabular}
+  \caption{Quy ước đặt nhãn.}
+  \label{tab:nhan}
+\end{table}
+
+\begin{lstlisting}[style=latex]
+\section{Kết quả}
+\label{sec:ket-qua}
+...
+Như đã trình bày ở Mục~\ref{sec:ket-qua} (trang~\pageref{sec:ket-qua}), ...
+\end{lstlisting}
+
+Nhãn chưa định nghĩa hiện thành \textbf{??} trong PDF và cảnh báo \texttt{Reference ... undefined} trong log
+--- kiểm tra chính tả nhãn. Lần build đầu tiên luôn có ``??''; latexmk tự chạy lại cho tới khi hết.
+
+\section{Trích dẫn tài liệu}
+\label{sec:trich-dan}
+
+Mẫu dùng \texttt{biblatex} + \texttt{biber}, kiểu số \texttt{[1]} theo thứ tự xuất hiện. Thêm tài liệu vào
+\texttt{references.bib}, trích bằng \verb|\cite{khoa}|; chỉ tài liệu được trích mới vào danh mục cuối báo cáo.
+
+\begin{lstlisting}[style=latex, caption={Các kiểu trích dẫn.}]
+Thuật toán UCT~\cite{kocsis2006uct} ...
+Nhiều nguồn cùng lúc~\cite{silver2016alphago, silver2017alphagozero}.
+Chỉ rõ trang~\cite[tr.~45]{russell2021aima}.
+Theo \textcite{sutton2018rl}, ...          % tên tác giả + số
+\end{lstlisting}
+
+Kết quả: Thuật toán UCT~\cite{kocsis2006uct} \ldots{} Nhiều nguồn cùng
+lúc~\cite{silver2016alphago, silver2017alphagozero}. Chỉ rõ trang~\cite[tr.~45]{russell2021aima}.
+Theo \textcite{sutton2018rl}, \ldots
+
+\subsection{Các loại mục trong file .bib}
+
+\begin{lstlisting}[style=latex, caption={Mẫu các loại mục BibTeX hay dùng.}]
+@article{khoa_bai_bao,                 % bài báo tạp chí
+  title = {...}, author = {Họ, Tên and Họ2, Tên2},
+  journal = {...}, volume = {6}, number = {4}, pages = {293--326}, year = {1975}
+}
+@inproceedings{khoa_hoi_nghi,          % bài hội nghị
+  title = {...}, author = {...}, booktitle = {Proceedings of ...}, year = {2006}
+}
+@book{khoa_sach,                       % sách
+  title = {...}, author = {...}, publisher = {...}, edition = {4}, year = {2021}
+}
+@online{khoa_trang_web,                % trang web, tài liệu thư viện, repo
+  title = {...}, author = {...}, url = {https://...}, urldate = {2026-10-28}, year = {2025}
+}
+@misc{khoa_arxiv,                      % preprint arXiv
+  title = {...}, author = {...}, eprint = {2312.10997}, eprinttype = {arXiv}, year = {2023}
+}
+\end{lstlisting}
+
+Trang web và thư viện cũng cần trích dẫn~\cite{pytorch2019,latexwikibook}. Tên riêng, chữ viết tắt cần giữ
+hoa trong \texttt{title} phải bọc ngoặc nhọn: \verb|{Monte Carlo}|, \verb|{GPU}|. Lấy BibTeX nhanh từ
+Google Scholar (nút ``Trích dẫn'' $\to$ BibTeX) hoặc trang DOI, rồi kiểm tra lại.
+
+\section{Liên kết}
+
+\begin{lstlisting}[style=latex]
+\url{https://www.overleaf.com/learn}
+\href{https://github.com}{kho mã trên GitHub}
+\end{lstlisting}
+
+Kết quả: \url{https://www.overleaf.com/learn} --- \href{https://github.com}{kho mã trên GitHub}.

@@ -1,0 +1,21 @@
+\chapter{Hướng dẫn chạy}
+\label{app:chay}
+
+\section{Cài đặt và chạy trò chơi}
+\begin{lstlisting}[language=bash]
+python3 -m venv .venv --system-site-packages
+.venv/bin/pip install -r requirements.txt
+SKYPOSE_CKPT=checkpoints/vit_s/best.pt .venv/bin/uvicorn server.app:app --port 8765
+\end{lstlisting}
+Mở \url{http://localhost:8765/}; tài liệu API ở \url{http://localhost:8765/docs}.
+
+\section{Huấn luyện và tạo lại số liệu}
+Huấn luyện trên Kaggle bằng notebook trong thư mục \texttt{kaggle/}, sau đó nhập kết quả:
+\begin{lstlisting}[language=bash]
+python scripts/import_kaggle_run.py <file.zip>
+python scripts/train_action.py
+.venv/bin/python Report/scripts/ve_hinh_bao_cao.py
+.venv/bin/python Report/scripts/do_toc_do.py
+.venv/bin/python Report/scripts/phan_tich_them.py
+python Report/scripts/sinh_bang.py
+\end{lstlisting}
