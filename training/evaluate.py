@@ -3,6 +3,7 @@ import argparse
 import contextlib
 import io
 import json
+import os
 import time
 from pathlib import Path
 
@@ -26,6 +27,7 @@ CONTROL_KPTS = [5, 6, 7, 8, 9, 10, 11, 12]  # vai, khuỷu, cổ tay, hông — 
 def predict(model, ds, device, flip=True, bs=64, workers=8):
     """Trả về keypoint trong toạ độ ảnh gốc (N,17,2) và độ tin cậy (N,17)."""
     model.eval()
+    workers = min(workers, os.cpu_count() or 1)  # Kaggle chỉ có 4 CPU: thêm worker chỉ tốn RAM
     dl = DataLoader(ds, bs, shuffle=False, num_workers=workers, pin_memory=True)
     all_xy, all_conf = [], []
     for x, _, _, M, idx in dl:

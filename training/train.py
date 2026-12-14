@@ -1,6 +1,8 @@
 """Huấn luyện PoseNet (SimpleBaseline) trên COCO-Keypoints crops."""
 import argparse
 import csv
+import ctypes
+import gc
 import math
 import os
 import shutil
@@ -28,6 +30,27 @@ def log(msg):
     if LOG_FILE is not None:
         with open(LOG_FILE, "a") as f:
             f.write(f"[{datetime.now():%Y-%m-%d %H:%M:%S}] {msg}\n")
+
+
+def ram_info():
+    """RAM của tiến trình train và RAM máy còn trống (GB). Chỉ đọc được trên Linux."""
+    def read(path, key):
+        with open(path) as f:
+            return next(int(line.split()[1]) / 1024 ** 2 for line in f if line.startswith(key))
+    try:
+        return (f"RAM train {read('/proc/self/status', 'VmRSS:'):.1f} GB, "
+                f"máy còn {read('/proc/meminfo', 'MemAvailable:'):.1f} GB")
+    except (OSError, StopIteration):
+        return "RAM n/a"
+
+
+def release_memory():
+    """Dọn rác Python và trả phần heap đang rảnh về hệ điều hành (glibc)."""
+    gc.collect()
+    try:
+        ctypes.CDLL("libc.so.6").malloc_trim(0)
+    except (OSError, AttributeError):  # Windows / libc khác
+        pass
 
 
 def weighted_mse(pred, target, w):
@@ -132,7 +155,7 @@ def main():
             run += loss.item(); n += 1
             if it % 200 == 0:
                 log(f"ep {ep} it {it}/{len(dl)} loss {run / n:.6f} lr {max(sched.get_last_lr()):.2e} "
-                    f"{(it + 1) * args.bs / (time.time() - t0):.0f} img/s")
+                    f"{(it + 1) * args.bs / (time.time() - t0):.0f} img/s | {ram_info()}")
         xy, conf = predict(model, val_ds, device, flip=True)
         coco, pk = coco_ap(val_ds, xy, conf), pck(val_ds, xy)
         mins = (time.time() - t0) / 60
@@ -150,6 +173,10 @@ def main():
             torch.save({"model": core.state_dict(), "backbone": args.backbone, "epoch": ep, "coco": coco},
                        out / "best.pt")
             log(f"   -> best.pt (AP {best:.4f})")
+        del ck, xy, conf
+        before = ram_info()
+        release_memory()
+        log(f"   sau epoch {ep}: {before} -> dọn: {ram_info()}")
         used = (time.time() - t_start) / 3600
         if args.max_hours and ep < args.epochs and used + (time.time() - t0) / 3600 > args.max_hours:
             log(f"===== Dừng sau epoch {ep}/{args.epochs}: đã dùng {used:.1f}h, giới hạn {args.max_hours}h. "
