@@ -63,6 +63,7 @@ def main():
     ap.add_argument("--backbone", default="resnet18", choices=BACKBONES)
     ap.add_argument("--epochs", type=int, default=30)
     ap.add_argument("--aug", default="full", choices=AUG_LEVELS, help="mức tăng cường (thí nghiệm ablation)")
+    ap.add_argument("--sigma", type=float, default=2.0, help="độ lệch chuẩn đốm Gauss của heatmap (ablation)")
     ap.add_argument("--bs", type=int, default=32)
     ap.add_argument("--lr", type=float, default=None, help="mặc định: 1e-3 (CNN), 5e-4 (vit_s)")
     ap.add_argument("--max-hours", type=float, default=0,
@@ -71,6 +72,8 @@ def main():
     ap.add_argument("--limit", type=int, default=0, help="chỉ dùng N mẫu (chạy thử)")
     ap.add_argument("--eval-limit", type=int, default=0)
     ap.add_argument("--out", default=str(ROOT / "checkpoints"))
+    ap.add_argument("--seed", type=int, default=None, help="cố định seed (so sánh giữa các cấu hình)")
+    ap.add_argument("--scratch", action="store_true", help="không dùng trọng số ImageNet")
     ap.add_argument("--resume", action="store_true", help="train tiếp từ <out>/last.pt")
     ap.add_argument("--resume-from", default=None, help="train tiếp từ một last.pt ở nơi khác")
     args = ap.parse_args()
@@ -79,6 +82,8 @@ def main():
     if args.lr is None:
         args.lr = 5e-4 if is_vit else 1e-3
 
+    if args.seed is not None:
+        torch.manual_seed(args.seed)  # DataLoader suy seed của từng worker (kể cả NumPy) từ đây
     torch.backends.cudnn.benchmark = True
     device = "cuda"
     out = Path(args.out)
@@ -92,7 +97,7 @@ def main():
     log(f"config: {vars(args)}")
     log(f"torch {torch.__version__} | GPU: {gpus}")
 
-    train_ds = CocoPoseCrops("train", train=True, aug=args.aug)
+    train_ds = CocoPoseCrops("train", train=True, aug=args.aug, sigma=args.sigma)
     val_ds = CocoPoseCrops("val", train=False)
     if args.limit:
         train_ds = Subset(train_ds, range(min(args.limit, len(train_ds))))
@@ -102,7 +107,7 @@ def main():
     dl = DataLoader(train_ds, args.bs, shuffle=True, num_workers=args.workers, pin_memory=True,
                     drop_last=True, persistent_workers=True, prefetch_factor=4)
 
-    model = PoseNet(args.backbone).to(device).to(memory_format=torch.channels_last)
+    model = PoseNet(args.backbone, pretrained=not args.scratch).to(device).to(memory_format=torch.channels_last)
     core = model  # model gốc (để lưu state_dict không có tiền tố "module.")
     if torch.cuda.device_count() > 1:
         model = torch.nn.DataParallel(model)

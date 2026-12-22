@@ -20,7 +20,8 @@ sys.path.insert(0, str(ROOT / "training"))
 from dataset import BASE_SIDE, CROP, CocoPoseCrops  # noqa: E402
 from pose_utils import INPUT_SIZE, SKELETON, apply_affine, make_heatmaps, square_affine  # noqa: E402
 
-RUNS = {"ResNet18": ("20261002-1405_resnet18_kaggle", "resnet18"), "ViT-S": ("20261208-1554_vit_s_kaggle", "vit_s")}
+RUNS = {"ResNet18": ("20261002-1405_resnet18_kaggle", "resnet18"), "ViT-S": ("20261208-1554_vit_s_kaggle", "vit_s"),
+        "MobileOne-S1": ("20261214-1116_mobileone_s1_kaggle", "mobileone_s1")}
 
 
 def training_curves():
@@ -39,7 +40,7 @@ def pck_per_joint():
     fig, ax = plt.subplots(figsize=(11, 4))
     for i, (name, (run, bb)) in enumerate(RUNS.items()):
         pj = json.loads((ROOT / "runs" / run / f"eval_{bb}.json").read_text())["pck"]["PCK@0.1"]["per_joint"]
-        ax.bar(np.arange(len(pj)) + 0.4 * i - 0.2, [100 * v for v in pj.values()], 0.4, label=name)
+        ax.bar(np.arange(len(pj)) + 0.27 * (i - 1), [100 * v for v in pj.values()], 0.27, label=name)
     ax.set_xticks(np.arange(len(pj)), list(pj), rotation=45, ha="right")
     ax.set_ylim(70, 100); ax.set_ylabel("PCK@0.1 (%)"); ax.grid(axis="y", alpha=.3); ax.legend()
     fig.tight_layout(); fig.savefig(FIG / "pck-tung-khop.png", dpi=170); plt.close(fig)

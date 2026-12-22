@@ -25,8 +25,8 @@ IGNORE = -1
 
 PROMPTS = {  # chỉ ASCII vì cv2.putText không vẽ được dấu tiếng Việt
     IDLE: "DUNG YEN: dang ngang 2 tay, giu thang",
-    LEFT: "NGHIENG TRAI: ha tay TRAI thap, tay phai cao",
-    RIGHT: "NGHIENG PHAI: ha tay PHAI thap, tay trai cao",
+    LEFT: "NGHIENG TRAI: ha tay TRAI CUA BAN thap (man hinh la guong: tay ben TRAI man hinh)",
+    RIGHT: "NGHIENG PHAI: ha tay PHAI CUA BAN thap (man hinh la guong: tay ben PHAI man hinh)",
     FLAP: "VO CANH: dang tay roi vay manh XUONG nhieu lan",
     DIVE: "BO NHAO: khep 2 tay sat nguoi, ha thap",
 }

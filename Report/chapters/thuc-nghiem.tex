@@ -19,7 +19,7 @@ Model pose được đánh giá trên val2017 (6.352 người), dùng bbox của
     \midrule
     ResNet18 & 61,8 & 86,3 & 69,3 & 59,5 & 65,5 & 65,6 & 87,5 & 72,5 \\
     ViT-S    & 65,1 & 88,3 & 72,9 & 63,0 & 69,0 & 68,9 & 89,8 & 75,8 \\
-    MobileOne-S1 & \multicolumn{8}{c}{chưa huấn luyện} \\
+    MobileOne-S1 & 59,0 & 85,0 & 65,8 & 56,5 & 63,0 & 63,0 & 86,3 & 69,2 \\
     \bottomrule
   \end{tabular}
 \end{table}
@@ -35,12 +35,15 @@ Model pose được đánh giá trên val2017 (6.352 người), dùng bbox của
     \midrule
     ResNet18 & 78,5 & 73,3 & 89,5 & 88,0 & 94,7 & 94,5 \\
     ViT-S    & 80,8 & 75,7 & 91,1 & 89,5 & 95,8 & 95,5 \\
+    MobileOne-S1 & 77,3 & 72,1 & 88,2 & 86,6 & 93,9 & 93,5 \\
     \bottomrule
   \end{tabular}
 \end{table}
 
 ViT-S cao hơn ResNet18 3,3 điểm AP, nhưng được huấn luyện nhiều hơn 10 epoch nên so sánh chưa hoàn toàn công bằng.
-Khoảng cách giữa AP50 (trên 86\%) và AP75 (khoảng 70\%) cho thấy model thường tìm đúng khớp nhưng chưa thật chính xác
+MobileOne-S1 thấp hơn ResNet18 2,8 điểm AP, nhưng mới huấn luyện 11 epoch (chương~\ref{ch:huan-luyen}), nên đây chưa phải
+mức tốt nhất của nó.
+Khoảng cách giữa AP50 (từ 85\% trở lên) và AP75 (66--73\%) cho thấy model thường tìm đúng khớp nhưng chưa thật chính xác
 về vị trí. Người cỡ lớn được nhận tốt hơn người cỡ vừa khoảng 6 điểm.
 
 \subsection{Theo từng khớp}
@@ -55,33 +58,34 @@ về vị trí. Người cỡ lớn được nhận tốt hơn người cỡ v�
 
 Khớp ở đầu dễ nhất vì ít biến dạng. Cổ tay, hông, cổ chân khó hơn: cổ tay chuyển động nhiều và hay bị che, hông
 không có điểm mốc rõ trên quần áo.
-Với bài toán điều khiển, cổ tay là khớp quan trọng nhất và đạt khoảng 85--88\% ở ngưỡng 0,1; vì vậy bộ điều khiển có
+Với bài toán điều khiển, cổ tay là khớp quan trọng nhất và đạt khoảng 83--88\% ở ngưỡng 0,1; vì vậy bộ điều khiển có
 phương án dự phòng dùng khuỷu tay.
 
 \section{Phân tích lỗi}
+\label{sec:phan-tich-loi}
 Với mỗi người trong val2017, tính OKS theo công thức~\ref{eq:oks} và coi là thất bại khi OKS dưới 0,5.
-ResNet18 thất bại ở 12,5\% số người (OKS trung bình 0,771), ViT-S ở 10,3\% (0,792).
+ResNet18 thất bại ở 12,5\% số người (OKS trung bình 0,771), ViT-S ở 10,3\% (0,792) và MobileOne-S1 ở 13,6\% (0,756).
 
 \begin{table}[H]
   \centering
   \caption{Tỉ lệ thất bại (\%) theo nhóm mẫu}
   \label{tab:loi}
-  \begin{tabular}{l r r r}
+  \begin{tabular}{l r r r r}
     \toprule
-    \textbf{Nhóm} & \textbf{Số người} & \textbf{ResNet18} & \textbf{ViT-S} \\
+    \textbf{Nhóm} & \textbf{Số người} & \textbf{ResNet18} & \textbf{ViT-S} & \textbf{MobileOne-S1} \\
     \midrule
-    1--5 khớp được gán & 922 & 48,2 & 39,5 \\
-    6--10 khớp được gán & 1.775 & 11,7 & 10,0 \\
-    11--17 khớp được gán & 3.655 & 3,8 & 3,1 \\
+    1--5 khớp được gán & 922 & 48,2 & 39,5 & 50,0 \\
+    6--10 khớp được gán & 1.775 & 11,7 & 10,0 & 13,6 \\
+    11--17 khớp được gán & 3.655 & 3,8 & 3,1 & 4,5 \\
     \midrule
-    Người cỡ vừa (dưới $96^2$ px) & 3.661 & 13,2 & 11,2 \\
-    Người cỡ lớn & 2.691 & 11,4 & 9,0 \\
+    Người cỡ vừa (dưới $96^2$ px) & 3.661 & 13,2 & 11,2 & 14,8 \\
+    Người cỡ lớn & 2.691 & 11,4 & 9,0 & 12,1 \\
     \bottomrule
   \end{tabular}
 \end{table}
 
 Yếu tố quyết định là số khớp nhìn thấy: khi người bị che hoặc cắt còn 1--5 khớp, gần một nửa số ca thất bại, trong
-khi nhóm thấy rõ chỉ khoảng 3--4\%. Đây cũng là nhóm mà ViT-S cải thiện nhiều nhất.
+khi nhóm thấy rõ chỉ khoảng 3--5\%. Đây cũng là nhóm mà ViT-S cải thiện nhiều nhất.
 
 \begin{figure}[H]
   \centering
@@ -99,32 +103,102 @@ khi nhóm thấy rõ chỉ khoảng 3--4\%. Đây cũng là nhóm mà ViT-S cả
 
 Các ca sai trong hình~\ref{fig:sai} gồm ảnh đông người đứng sát nhau, tư thế lộn ngược (vượt xa mức xoay $30^\circ$
 khi tăng cường) và khung xương nhìn gần đúng nhưng OKS thấp.
-Để kiểm tra dạng cuối, nhóm đổi nhãn trái--phải của dự đoán rồi tính lại: 10,4\% ca thất bại của ResNet18 và
-14,7\% của ViT-S đạt OKS từ 0,5 trở lên. Như vậy nhầm trái--phải là một nguồn lỗi đáng kể, và với trò chơi nó có thể
+Để kiểm tra dạng cuối, nhóm đổi nhãn trái--phải của dự đoán rồi tính lại: 10,4\% ca thất bại của ResNet18,
+14,7\% của ViT-S và 10,0\% của MobileOne-S1 đạt OKS từ 0,5 trở lên. Như vậy nhầm trái--phải là một nguồn lỗi đáng kể, và với trò chơi nó có thể
 làm đảo hướng rẽ.
+
+\section{Ablation huấn luyện}
+\label{sec:ablation}
+Để đo đóng góp của từng phép tăng cường và của khởi tạo ImageNet, nhóm huấn luyện ResNet18 trong điều kiện thu nhỏ
+nhằm chạy được trên laptop: 16.000 mẫu đầu của tập train, 6 epoch, batch 32, cùng seed 0; đánh giá model ở epoch cuối
+(không chọn epoch theo val) trên toàn bộ val2017. Các mức tăng cường cộng dồn: hình học (xoay, phóng, dịch, lật) $\to$ thêm
+màu sắc và che ngẫu nhiên $\to$ thêm lấy nửa người trên. Ngoài AP và PCK trên khớp điều khiển, nhóm đo thêm PCK trên tập
+``thân trên'' của val (cắt quanh nửa người trên, giữ người có ít nhất 4 khớp thân trên) để mô phỏng khung webcam.
+
+\input{chapters/bang/ablation}
+
+Kết quả cho thấy hai điều khác nhau tuỳ theo độ đo.
+Với AP trên val2017 chuẩn, cấu hình \emph{không} tăng cường lại cao nhất (43,7\% so với 40,5\% của cấu hình đầy đủ), và loss
+huấn luyện của nó cũng thấp hơn nhiều ($2{,}0\cdot10^{-4}$ so với $5{,}0\cdot10^{-4}$). Đây là kết quả ngược với dự đoán ban đầu.
+Cách giải thích hợp lý là lịch huấn luyện chỉ có 6 epoch trên 16.000 mẫu: tăng cường làm bài toán khó hơn nên cần nhiều
+epoch hơn mới thể hiện lợi ích chống quá khớp, trong khi ảnh val lại không bị tăng cường nên giống phân bố của cấu hình
+không tăng cường nhất. Nhóm chưa kiểm chứng điều này bằng lịch dài hơn, nên chỉ nên coi đây là giả thuyết.
+Ở lịch 30 epoch trên toàn bộ train, hai cấu hình có thể đảo thứ tự; không suy ra được từ thí nghiệm này.
+
+Với độ đo gần webcam (PCK trên tập thân trên), cấu hình đầy đủ cao nhất: 79,8\% so với 73,6\% khi không tăng cường
+(hơn 6,2 điểm). Phần tăng chủ yếu đến từ bước cuối, lấy nửa người trên (+5,2 điểm so với mức màu sắc và che ngẫu nhiên),
+còn hai nhóm phép hình học và màu sắc chỉ chênh vài phần trăm điểm. Điều này ủng hộ lập luận trong thiết kế: phép lấy nửa
+người là phép hữu ích nhất cho bài toán webcam, dù nó không cải thiện (thậm chí hơi giảm) AP trên ảnh toàn thân.
+PCK trên khớp điều khiển với bbox của nhãn gần như không đổi giữa các cấu hình (75,9--77,1\%), tức bốn mức tăng cường
+không khác biệt rõ trên độ đo này.
+
+Khởi tạo bằng trọng số ImageNet là yếu tố lớn nhất: huấn luyện từ đầu cùng cấu hình đầy đủ chỉ đạt AP 24,6\%,
+thấp hơn 15,9 điểm so với dùng ImageNet (40,5\%), PCK khớp điều khiển thấp hơn 12,6 điểm (64,0\% so với 76,6\%).
+Loss huấn luyện của hai cấu hình gần nhau ($6{,}3$ và $5{,}0\cdot10^{-4}$) nhưng độ chính xác khác xa, cho thấy trọng số
+tiền huấn luyện giúp ích cả về tốc độ hội tụ lẫn khả năng khái quát hoá.
+
+Về độ rộng đốm Gauss của heatmap, $\sigma=1{,}5$ cho kết quả thấp nhất (AP 38,4\%), còn $\sigma=3$ cao hơn $\sigma=2$
+ở cả ba độ đo (AP 41,1\% so với 40,5\%; PCK điều khiển 78,0\% so với 76,6\%; PCK thân trên 81,4\% so với 79,8\%).
+Như vậy giá trị $\sigma=2$ đang dùng chưa chắc là tối ưu: với lịch ngắn, đốm rộng hơn làm nhãn mượt và dễ học hơn
+(loss huấn luyện của $\sigma=3$ cao hơn vì đốm lớn hơn, không so trực tiếp được). Chênh lệch giữa $\sigma=2$ và $\sigma=3$
+chỉ khoảng 0,6 điểm AP, nhỏ hơn mức dao động có thể có giữa hai seed nên nhóm không kết luận $\sigma=3$ tốt hơn;
+riêng việc $\sigma=1{,}5$ kém hơn khoảng 2 điểm AP là chênh lệch rõ hơn. Nhóm giữ $\sigma=2$ cho cả ba model đã huấn luyện
+và chưa thử $\sigma$ lớn hơn ở lịch đủ dài.
+
+Thí nghiệm này có các giới hạn: mỗi cấu hình chỉ chạy một seed nên chưa biết độ dao động giữa các lần chạy (chênh dưới
+1 điểm nên xem là chưa phân biệt được); chỉ dùng ResNet18 và 16.000 mẫu; model chưa hội tụ nên thứ hạng có thể thay đổi
+khi huấn luyện đủ lâu. Lý do dùng quy mô nhỏ là mỗi cấu hình trên Kaggle mất khoảng 8 giờ.
 
 \section{Độ trễ suy luận}
 \begin{table}[H]
   \centering
-  \caption{Trung vị thời gian chạy model trên laptop (RTX A2000), batch 2 do flip-test}
+  \caption{Thời gian chạy model: trên laptop (RTX A2000, trung vị, batch 2 do flip-test) và trên Kaggle (T4, batch 1)}
   \label{tab:do-tre}
-  \begin{tabular}{l r r r r}
+  \begin{tabular}{l r r r r r}
     \toprule
-    \textbf{Model} & \textbf{Tham số (triệu)} & \textbf{GPU fp16 (ms)} & \textbf{CPU (ms)} & \textbf{AP (\%)} \\
+    \textbf{Model} & \textbf{Tham số (triệu)} & \textbf{A2000 (ms)} & \textbf{T4 (ms)} & \textbf{CPU (ms)} & \textbf{AP (\%)} \\
     \midrule
-    ResNet18     & 15,4 & 3,7 & 56 & 61,8 \\
-    ViT-S        & 24,3 & 5,4 & 95 & 65,1 \\
-    MobileOne-S1 & 6,6  & 2,6 & 30 & --- \\
+    ResNet18     & 15,4 & 3,7 & 3,3 & 56 & 61,8 \\
+    ViT-S        & 24,3 & 5,4 & 8,3 & 95 & 65,1 \\
+    MobileOne-S1 & 6,6  & 2,6 & 5,8 & 30 & 59,0 \\
     \bottomrule
   \end{tabular}
 \end{table}
 
-Số đo chỉ tính phần model, trong một lần chạy ngắn (\texttt{Report/scripts/do\_toc\_do.py}); khi chạy lâu laptop bị
+Số đo chỉ tính phần model. Số trên laptop lấy từ một lần chạy ngắn (\texttt{Report/scripts/do\_toc\_do.py}); khi chạy lâu laptop bị
 giảm xung nên có thể chậm hơn.
 Trên GPU, cả ba đều chỉ chiếm một phần nhỏ của ngân sách 33\,ms, nên chọn ViT-S là hợp lý.
 Trên CPU, chỉ MobileOne-S1 đạt gần 33\,ms.
+Thứ tự trên GPU phụ thuộc thiết bị: MobileOne-S1 nhanh nhất trên A2000 nhưng chậm hơn ResNet18 trên T4, nên ít tham số
+không đồng nghĩa với chạy nhanh hơn.
 
-\chuatrienkhai{Chưa đo độ trễ từ đầu đến cuối (webcam, mã hoá JPEG, mạng, lọc, hiển thị).}
+\subsection{Từ đầu đến cuối}
+Để đo cả đường đi của một khung hình, nhóm chạy trò chơi trong Chrome không giao diện, thay webcam bằng một luồng ảnh
+người lấy từ val2017, và ghi mốc thời gian trong chính mã client (\texttt{analysis/latency\_e2e.py}).
+Server và trình duyệt chạy cùng máy (model trên RTX A2000, cảnh 3D vẽ bằng GPU tích hợp), chế độ điều khiển
+\texttt{hybrid}, mỗi model đo 300 khung sau 50 khung khởi động.
+
+\begin{table}[H]
+  \centering
+  \caption{Độ trễ mỗi khung (ms)}
+  \label{tab:e2e}
+  \begin{tabular}{l r r r r}
+    \toprule
+    & \textbf{Cắt + mã hoá JPEG} & \textbf{Server} & \multicolumn{2}{c}{\textbf{Tổng}} \\
+    \textbf{Model} & trung vị & trung vị & trung vị & phân vị 95 \\
+    \midrule
+    ResNet18 & 9,9 & 7,1 & 18,6 & 42,9 \\
+    ViT-S & 8,6 & 8,1 & 18,5 & 40,8 \\
+    MobileOne-S1 & 9,7 & 7,5 & 19,7 & 43,8 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+``Server'' gồm giải mã ảnh, chạy model, lọc và tính lệnh điều khiển; phần truyền qua mạng cục bộ và vẽ khung xương
+chiếm rất ít.
+Trung vị của tổng nằm trong ngân sách 33\,ms nhưng phân vị 95 thì vượt, tức thỉnh thoảng có khung bị chậm.
+Ba model gần như không khác nhau vì phần model chỉ chiếm vài mili giây trong tổng.
+Số đo chưa gồm độ trễ của cảm biến camera và màn hình, và chưa tính độ trễ mạng khi server ở máy khác.
 
 \section{Flip-test và cắt hai lượt}
 Với ResNet18, flip-test tăng AP từ 60,3\% lên 61,7\% (lần đo riêng trên laptop), đổi lại phải xử lý batch gấp đôi.
@@ -166,7 +240,7 @@ Vùng cắt đúng quan trọng không kém model: chỉ cắt lại đã tăng 
   \end{tabular}
 \end{table}
 
-Random Forest tốt nhất ở cả ba độ dài. Chênh lệch giữa các mô hình không quá 0,05, tức là với lượng dữ liệu này, đặc
+Random Forest tốt nhất ở cả ba độ dài. Chênh lệch giữa các mô hình không quá 0,06, tức là với lượng dữ liệu này, đặc
 trưng quan trọng hơn lựa chọn mô hình. Cấu hình được chọn (RF, 0,4\,s) đạt độ chính xác 0,886.
 
 \input{chapters/bang/theo-lop}
@@ -271,6 +345,41 @@ Chuẩn hoá không phải lúc nào cũng có lợi: chiều 2\,m $\to$ 1\,m, b
 Chiều này khó hơn với mọi cách biểu diễn, có thể vì ở 1\,m tay hay ra khỏi khung.
 Với một người và ít lần quay, chưa thể kết luận cách biểu diễn nào tốt nhất.
 
+\subsection{Dữ liệu 30 FPS: cửa sổ ngắn và mô hình từng khung}
+\label{sec:hanh-dong-30fps}
+Phần trên dùng dữ liệu 3,6--5,5 FPS, nên cửa sổ dưới 0,4\,s không đủ khung và độ trễ nhận lệnh khi chơi còn cao. Sau khi quay lại
+ở 30 FPS (mục~\ref{sec:script-thu-thap}), nhóm đo lại trên ba lần quay mới, đánh giá theo từng khung ở lưới 30 FPS với kiểm chéo
+bỏ một lần quay. Hai hướng được so sánh: Random Forest với cửa sổ ngắn hơn, và một GRU một tầng (64 đơn vị) nhận từng khung,
+không chờ cửa sổ. \emph{Thời gian nhận ra} là khoảng từ lúc đoạn có nhãn bắt đầu đến khi dự đoán đúng hai khung liên tiếp; vì người
+quay thường đã vào tư thế trước khi nhãn bắt đầu, con số này chỉ dùng để so sánh tương đối giữa các phương pháp.
+
+\begin{table}[H]
+  \centering
+  \caption{Macro-F1 (LOSO, theo khung) và thời gian nhận ra trung vị (giây) trên dữ liệu 30 FPS}
+  \label{tab:hanh-dong-30}
+  \begin{tabular}{l c c c c c c}
+    \toprule
+    \textbf{Phương pháp} & \textbf{Macro-F1} & \textbf{Trái} & \textbf{Phải} & \textbf{Bổ nhào} & \textbf{Vỗ} \\
+    \midrule
+    GRU từng khung       & 0,868 & 0,03 & 0,07 & 0,03 (bỏ sót 5/12) & 0,03 \\
+    RF, cửa sổ 0,4\,s    & 0,917 & 0,17 & 0,33 & 0,20 & 0,03 \\
+    RF, cửa sổ 0,3\,s    & 0,912 & 0,17 & 0,27 & 0,17 & 0,03 \\
+    RF, cửa sổ 0,2\,s    & 0,896 & 0,17 & 0,23 & 0,08 & 0,07 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Random Forest với cửa sổ 0,3\,s được chọn đưa vào game: macro-F1 gần bằng cửa sổ 0,4\,s (0,912 so với 0,917) nhưng nhận ra nhanh hơn
+(phải 0,27 so với 0,33\,s). F1 từng lớp của bản này là 0,92 (\texttt{idle}), 0,92 (\texttt{left}), 0,91 (\texttt{right}),
+0,88 (\texttt{flap}) và 0,93 (\texttt{dive}). Theo từng lần quay bị giữ ra, macro-F1 lần lượt 0,889, 0,887 và 0,958.
+Lỗi lớn nhất nằm ở \texttt{flap} bị đoán thành \texttt{idle} (251 khung), \texttt{idle} bị đoán thành \texttt{flap} (140) và
+\texttt{dive} (113), và \texttt{left} bị đoán thành \texttt{right} (113).
+
+GRU nhận ra nhanh hơn rõ (0,03--0,07\,s so với 0,17--0,27\,s) nhưng kém chính xác hơn (0,868 so với 0,912) và bỏ sót 5 trong 12 đoạn
+\texttt{dive}. Hai kết quả khác dữ liệu và cách đánh giá so với bảng~\ref{tab:hanh-dong} (theo khung, không theo cửa sổ), nên
+\emph{không} so thẳng 0,912 với 0,876. Phần lớn cải thiện đến từ việc quay lại dữ liệu ở tốc độ cao chứ không phải từ mô hình.
+Ba lần quay chỉ của một người, nên kết quả này không nói được gì về người lạ (mục~\ref{sec:han-che-du-lieu}).
+
 \section{So sánh bộ lọc tín hiệu}
 Các bộ lọc được chạy lại trên chuỗi khớp thô đã ghi; độ rung đo ở đoạn đứng yên, độ trễ đo ở đoạn chuyển động.
 
@@ -314,6 +423,15 @@ nhưng thêm rất ít trễ. Số đo lấy trên dữ liệu khoảng 5 FPS n�
 Hai thành phần chính đầu giữ khoảng 48\% phương sai; hệ số silhouette theo nhãn là 0,17, tức các lớp còn chồng lấn
 đáng kể trong không gian đặc trưng, nên cần bộ phân loại phi tuyến hoặc đặc trưng tốt hơn.
 
+\section{Chọn thử nghiệm cho sản phẩm}
+\label{sec:chon-san-pham}
+Ba thử nghiệm model pose cho kết quả bổ sung nhau: ViT-S chính xác nhất (AP 65,1\%), ResNet18 cân bằng (AP 61,8\%, 3,7\,ms
+trên GPU, 56\,ms trên CPU), MobileOne-S1 nhanh nhất trên CPU (khoảng 33\,ms) nhưng AP thấp hơn (59,0\%) vì mới huấn luyện
+11/30 epoch. Vì vậy nhóm chọn \textbf{ResNet18 làm model mặc định của sản phẩm}: chạy được cả trên máy có GPU lẫn máy chỉ có CPU,
+đã huấn luyện đủ lịch, và độ trễ đầu--cuối của cả ba model trên GPU không khác nhau đáng kể (mục~\ref{sec:chon-model-thiet-bi}).
+Hai model còn lại được giữ để người chơi chọn ngay trên màn hình mở đầu của trò chơi. Về điều khiển, chế độ kết hợp
+công thức và bộ phân loại hành động được dùng mặc định.
+
 \section{Trả lời các câu hỏi nghiên cứu}
 \begin{table}[H]
   \centering
@@ -323,8 +441,8 @@ Hai thành phần chính đầu giữ khoảng 48\% phương sai; hệ số silh
     \toprule
     \textbf{Câu hỏi} & \textbf{Trả lời} \\
     \midrule
-    Q1 & PCK@0.1 trên khớp điều khiển đạt 88,0--89,5\% với bbox của nhãn. \\
-    Q2 & ViT-S chính xác hơn ResNet18 nhưng chậm hơn; MobileOne-S1 nhanh nhất, chưa biết độ chính xác. \\
+    Q1 & PCK@0.1 trên khớp điều khiển đạt 86,6--89,5\% với bbox của nhãn. \\
+    Q2 & ViT-S chính xác nhất nhưng chậm nhất trên GPU. MobileOne-S1 nhanh nhất trên CPU; AP hiện thấp nhất nhưng mới huấn luyện 11/30 epoch (learning rate chưa giảm), nên chưa đủ cơ sở để kết luận nó kém hơn. \\
     Q3 & Mô hình học tốt hơn, nhất là ở động tác vỗ cánh; công thức ít báo nhầm hơn. \\
     Q4 & Chưa kết luận được: kết quả khác nhau theo chiều đổi khoảng cách. \\
     \bottomrule
@@ -332,12 +450,21 @@ Hai thành phần chính đầu giữ khoảng 48\% phương sai; hệ số silh
 \end{table}
 
 \section{Hạn chế của đánh giá}
+\label{sec:han-che-du-lieu}
 \begin{itemize}
-  \item Dữ liệu hành động chỉ của một người, chưa kiểm tra trên người lạ.
+  \item Dữ liệu hành động (cả năm lần quay đầu và ba lần quay 30 FPS) chỉ của một người, chưa kiểm tra trên người lạ; LOSO ở đây là bỏ một lần quay, không phải bỏ một người, nên lạc quan hơn kiểm tra trên người khác.
+  \item Ba lần quay 30 FPS có 15 trong 24 đoạn trái/phải phải đảo nhãn theo hình học; việc đảo dựa trên góc nghiêng nên các đoạn nghiêng dưới 15° không được kiểm tra.
   \item Tốc độ quay 3,6--5,5 FPS làm mất 69--92\% số cửa sổ; con số 0,876 có thể lạc quan và không so được giữa các
     độ dài cửa sổ.
   \item Model hành động học ở khoảng 5 FPS nhưng khi chơi tốc độ cao hơn, phân bố đặc trưng vận tốc có thể lệch.
   \item Các cửa sổ trượt chồng lên nhau, số mẫu độc lập ít hơn số cửa sổ.
   \item Nhãn gán theo lịch nhắc, không có video để kiểm tra lại.
+  \item Số epoch của ba model khác nhau (ResNet18 20, ViT-S 30, MobileOne-S1 dừng ở 11/30), nên so sánh độ chính xác giữa ba
+    backbone không công bằng; ước lượng khoảng cách khi đủ lịch chưa đo được.
+  \item Dữ liệu webcam tự quay chỉ lưu khớp, không lưu ảnh, nên chưa đo được độ chính xác của model pose trên webcam và
+    chưa kiểm tra lại được nhãn khớp.
+  \item Ablation huấn luyện chỉ dùng 16.000 mẫu, 6 epoch, một seed; chưa có ablation kích thước đầu vào và chưa thử
+    hạ ngưỡng lọc 5 khớp.
+  \item Chưa có đánh giá của người chơi thử và chưa kiểm tra điều kiện ánh sáng yếu hoặc nền rối.
   \item Model pose chỉ được chọn \texttt{best.pt} theo AP trên chính tập val dùng để báo cáo.
 \end{itemize}

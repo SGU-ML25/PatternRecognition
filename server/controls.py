@@ -25,7 +25,7 @@ class FlightControls:
     """
 
     def __init__(self, conf_thr=0.3, bank_full_deg=30.0, bank_dead_deg=4.0,
-                 flap_v0=0.5, flap_v1=3.0, flap_win=0.2, flap_hold=0.35, flap_min_spread=1.5):
+                 flap_v0=0.5, flap_v1=3.0, flap_win=0.15, flap_hold=0.35, flap_min_spread=1.5):
         self.conf_thr = conf_thr
         self.bank_full = math.radians(bank_full_deg)
         self.bank_dead = math.radians(bank_dead_deg)

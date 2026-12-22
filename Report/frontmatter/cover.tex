@@ -1,5 +1,12 @@
 \begin{titlepage}
   \thispagestyle{empty}
+  % Khung viền đôi của trang bìa (lề trái rộng hơn để đóng gáy)
+  \begin{tikzpicture}[remember picture, overlay]
+    \draw[line width=2.5pt] ([xshift=2cm, yshift=-1.5cm]current page.north west)
+      rectangle ([xshift=-1.3cm, yshift=1.5cm]current page.south east);
+    \draw[line width=0.6pt] ([xshift=2.15cm, yshift=-1.65cm]current page.north west)
+      rectangle ([xshift=-1.45cm, yshift=1.65cm]current page.south east);
+  \end{tikzpicture}%
   \begin{center}
     \textbf{\MakeUppercase{\TenTruong}} \\
     \textbf{\MakeUppercase{\TenKhoa}}
@@ -27,8 +34,7 @@
   \vspace{6mm}
   \begin{center}
     \footnotesize \LoaiBaoCao \\
-    Repo: \texttt{\LinkRepo} \\
-    Commit nộp bài: \CommitNop
+    Mã nguồn: \texttt{\LinkRepo}
   \end{center}
 
   \vspace{6mm}

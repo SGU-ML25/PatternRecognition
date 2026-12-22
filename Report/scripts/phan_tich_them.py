@@ -24,7 +24,8 @@ from model import PoseNet, reparameterize  # noqa: E402
 from pose_utils import FLIP_INDEX, KEYPOINTS, OKS_SIGMAS, SKELETON, square_affine  # noqa: E402
 
 CKPT = {"resnet18": ROOT / "runs/20261002-1405_resnet18_kaggle/resnet18/best.pt",
-        "vit_s": ROOT / "runs/20261208-1554_vit_s_kaggle/vit_s/best.pt"}
+        "vit_s": ROOT / "runs/20261208-1554_vit_s_kaggle/vit_s/best.pt",
+        "mobileone_s1": ROOT / "runs/20261214-1116_mobileone_s1_kaggle/mobileone_s1/best.pt"}
 
 
 def data_stats():
@@ -71,6 +72,7 @@ def main():
     for name, p in CKPT.items():
         ck = torch.load(p, map_location="cpu", weights_only=False)
         m = PoseNet(name, pretrained=False); m.load_state_dict(ck["model"])
+        reparameterize(m.eval())  # chỉ có tác dụng với MobileOne
         xy, conf = predict(m.cuda().eval().to(memory_format=torch.channels_last), ds, "cuda", flip=True)
         xy = np.asarray(xy)[..., :2]
         s, gt = oks(xy, ds)
@@ -98,11 +100,11 @@ def main():
     easy = rng.permutation(big[scores["vit_s"][big] > 0.9])[:4]
     hard = rng.permutation(big[scores["vit_s"][big] < 0.3])[:4]
     for fname, idx in (("du-doan-tot.png", easy), ("du-doan-sai.png", hard)):
-        fig, ax = plt.subplots(2, 4, figsize=(11, 6))
-        for r, name in enumerate(("resnet18", "vit_s")):
+        fig, ax = plt.subplots(3, 4, figsize=(11, 9))
+        for r, name in enumerate(CKPT):
             for k, i in enumerate(idx):
                 draw(ax[r, k], i, name)
-            ax[r, 0].text(-12, 160, {"resnet18": "ResNet18", "vit_s": "ViT-S"}[name], rotation=90,
+            ax[r, 0].text(-12, 160, {"resnet18": "ResNet18", "vit_s": "ViT-S", "mobileone_s1": "MobileOne-S1"}[name], rotation=90,
                           va="center", ha="right", fontsize=12)
         fig.tight_layout(); fig.savefig(FIG / fname, dpi=150); plt.close(fig)
     (HERE / "phan_tich.json").write_text(json.dumps(res, indent=2, ensure_ascii=False))

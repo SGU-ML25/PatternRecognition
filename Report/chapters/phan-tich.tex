@@ -1,0 +1,224 @@
+\chapter{Phân tích và thảo luận}
+\label{ch:phan-tich}
+
+Chương~\ref{ch:thuc-nghiem} báo cáo các số đo. Chương này đặt các số đó cạnh nhau để trả lời ba câu hỏi:
+(1) lỗi của model pose đến từ đâu; (2) nên chọn model nào cho thiết bị nào; (3) vì sao các lựa chọn trong khâu
+điều khiển cho kết quả như đã đo. Mọi con số dưới đây được tính lại từ các bảng đã có, không có thí nghiệm mới; chỗ nào là giả thuyết
+chưa kiểm chứng sẽ được ghi rõ.
+
+\section{Lỗi của model pose đến từ đâu}
+\subsection{Phần lớn ca thất bại tập trung ở một nhóm nhỏ}
+Từ tỉ lệ thất bại theo nhóm (bảng~\ref{tab:loi}) có thể suy ra số người thất bại thực tế và phần đóng góp của từng nhóm.
+
+\begin{table}[H]
+  \centering
+  \caption{Số người thất bại (OKS $<0{,}5$, ước tính từ bảng~\ref{tab:loi}) và phần đóng góp của nhóm 1--5 khớp}
+  \label{tab:dong-gop-loi}
+  \begin{tabular}{l r r r r}
+    \toprule
+    \textbf{Model} & \textbf{1--5 khớp} & \textbf{6--10 khớp} & \textbf{11--17 khớp} & \textbf{Phần của nhóm 1--5 khớp} \\
+    \midrule
+    ResNet18     & $\approx$444 & $\approx$208 & $\approx$139 & 56\% \\
+    ViT-S        & $\approx$364 & $\approx$178 & $\approx$113 & 56\% \\
+    MobileOne-S1 & $\approx$461 & $\approx$241 & $\approx$165 & 53\% \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Nhóm 1--5 khớp chỉ có 922 người (14,5\% val) nhưng chiếm hơn một nửa số ca thất bại ở cả ba model. Nhóm này gồm người bị che nhiều hoặc bị
+cắt khỏi khung, tức là ngay cả người gán nhãn cũng chỉ thấy rất ít khớp. Hai hệ quả:
+\begin{itemize}
+  \item AP trên val2017 bị kéo xuống bởi các ca gần như không thể làm tốt, nên khoảng cách AP giữa các model phần nào phản ánh
+    khả năng \emph{đoán} khớp bị che hơn là độ chính xác khi nhìn rõ.
+  \item Với trò chơi, người chơi ngồi trước webcam và dang tay nên thường thuộc nhóm nhìn rõ, nơi tỉ lệ thất bại chỉ
+    3,1--4,5\%. Số 12,5\% hay 10,3\% trên toàn val vì vậy là cận trên bi quan cho điều kiện chơi bình thường; đây là suy luận
+    từ cơ cấu nhóm chứ chưa đo trên webcam (xem mục~\ref{sec:han-che-du-lieu}).
+\end{itemize}
+
+\subsection{ViT-S cải thiện ở đâu}
+So với ResNet18, ViT-S giảm tổng số ca thất bại từ khoảng 791 xuống khoảng 655, tức giảm 136 người (17\% tương đối). Riêng nhóm 1--5 khớp giảm
+khoảng 80 người, chiếm 59\% phần cải thiện, trong khi nhóm này chỉ chiếm 14,5\% dữ liệu. Tỉ lệ giảm tương đối ở ba nhóm khá đều
+(18\%, 15\%, 18\% từ nhóm ít khớp đến nhiều khớp), nên ViT-S tốt hơn ở mọi mức khó chứ không riêng nhóm khó; nhưng vì nhóm khó có
+nền lỗi cao, mức giảm tuyệt đối tập trung ở đó.
+Một cách giải thích là self-attention cho phép suy luận vị trí khớp bị che từ các khớp nhìn thấy ở xa (ví dụ đoán cổ tay từ vai và
+khuỷu), điều mà trường nhìn cục bộ của tích chập làm kém hơn. Nhóm chưa có thí nghiệm riêng (ví dụ đo bản đồ attention) để
+kiểm chứng cơ chế này, nên đây là giả thuyết phù hợp với số đo chứ chưa phải kết luận.
+
+Cần nhớ rằng ViT-S được huấn luyện 30 epoch còn ResNet18 chỉ 20 epoch (mục~\ref{sec:han-che-du-lieu}); một phần của khoảng cách có thể
+đến từ lịch huấn luyện dài hơn chứ không chỉ từ kiến trúc.
+
+\subsection{AP50 và AP75: sai ở đâu}
+Hiệu AP50 $-$ AP75 là 17,0 điểm với ResNet18, 15,4 với ViT-S và 19,2 với MobileOne-S1. Hiệu này cho biết model thường nhận ra người nhưng đặt
+khớp lệch vài pixel; model càng yếu thì hiệu càng lớn. Điều này phù hợp với việc PCK@0,05 thấp hơn nhiều so với PCK@0,1
+(ví dụ ResNet18: 73,3\% so với 88,0\% trên khớp điều khiển): sai số chủ yếu nhỏ, hiếm khi là nhận nhầm khớp hoàn toàn.
+Với điều khiển, sai số nhỏ không gây hại vì lệnh được tính từ góc và vị trí tương đối đã qua lọc, miễn là sai số không có
+chiều hướng lệch cố định.
+
+\subsection{Nhầm trái--phải}
+Nếu quy đổi tỉ lệ nhầm trái--phải (mục~\ref{sec:phan-tich-loi}) ra số người thì khoảng 82 người ở ResNet18, 96 ở ViT-S và 87 ở MobileOne-S1.
+Điểm đáng chú ý là ViT-S giảm lỗi nói chung nhưng phần lỗi còn lại chứa nhiều ca nhầm trái--phải hơn (14,7\% so với 10,4\%):
+khi model thấy rõ cấu trúc nhưng gán sai bên, đó là lỗi ngữ nghĩa chứ không phải lỗi vị trí. Với trò chơi, đây là loại lỗi nguy hiểm nhất vì làm đảo hướng rẽ;
+bộ lọc theo thời gian giúp một phần vì nhầm trái--phải thường không kéo dài qua nhiều khung liên tiếp, nhưng nhóm chưa đo điều này.
+
+\subsection{Khi không có bbox}
+Các số AP ở trên dùng bbox của nhãn. Thí nghiệm hai lượt (bảng~\ref{tab:hai-luot}) cho thấy khi không có bbox, một lượt chỉ đạt OKS trung bình 0,547
+trên 500 ảnh một người, còn cắt lại quanh khớp tìm được nâng lên 0,617. Hai con số này đo trên hai tập khác nhau nên không trừ trực tiếp với OKS trung bình 0,771 của ResNet18 trên
+val, nhưng chúng cho thấy phần đáng kể của chênh lệch giữa ``đánh giá có bbox'' và ``chạy thật'' là vùng cắt chứ không phải model. Quyết định đặt tracker vùng người ở server
+(mục~\ref{sec:tracker}) vì vậy có cơ sở số liệu, không chỉ là tối ưu kỹ thuật.
+
+\section{Phân tích ablation huấn luyện}
+Bảng~\ref{tab:ablation} cho thấy các biến thiết kế tác động lên ba độ đo theo cách khác nhau. Tách thành từng bước cộng dồn:
+
+\begin{table}[H]
+  \centering
+  \caption{Thay đổi (điểm phần trăm) khi thêm từng mức tăng cường vào ResNet18, huấn luyện thu nhỏ}
+  \label{tab:buoc-ablation}
+  \begin{tabular}{l r r r}
+    \toprule
+    \textbf{Bước} & \textbf{AP} & \textbf{PCK điều khiển} & \textbf{PCK thân trên} \\
+    \midrule
+    Thêm phép hình học (xoay, phóng, dịch, lật) & $-2{,}8$ & $-0{,}9$ & $+1{,}6$ \\
+    Thêm màu sắc và che ngẫu nhiên & $-0{,}5$ & $-0{,}3$ & $-0{,}6$ \\
+    Thêm lấy nửa người trên & $+0{,}1$ & $+0{,}7$ & $+5{,}2$ \\
+    \midrule
+    \textbf{Tổng} & $\mathbf{-3{,}2}$ & $\mathbf{-0{,}5}$ & $\mathbf{+6{,}2}$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\paragraph{Vì sao AP giảm còn PCK thân trên tăng.}
+Phép hình học làm AP giảm nhiều nhất (2,8 điểm), có thể vì tập val không bị tăng cường: ở lịch 6 epoch, model huấn luyện trên dữ liệu ``sạch'' khớp với phân bố val hơn.
+Phép lấy nửa người trên gần như không đổi AP ($+0{,}1$) nhưng tăng PCK thân trên 5,2 điểm, vì chỉ độ đo thân trên mới chứa loại ảnh mà phép này
+mô phỏng. Nói cách khác, mỗi phép tăng cường chỉ cải thiện độ đo \emph{nào đo đúng phân bố mà nó mô phỏng}. Đây là lý do nhóm không chọn
+cấu hình theo AP một mình: nếu chọn theo AP, cấu hình không tăng cường thắng và trò chơi sẽ yếu đi ở đúng điều kiện cần dùng.
+Khuyến cáo rút ra cho các dự án tương tự: nên xây một tập kiểm tra mô phỏng điều kiện triển khai ngay từ đầu, và coi AP chuẩn chỉ là một
+trong các chỉ số.
+
+\paragraph{Khởi tạo ImageNet.}
+Bỏ ImageNet làm AP giảm 15,9 điểm nhưng PCK thân trên chỉ giảm 11,9 điểm (79,8 xuống 67,9). Khoảng cách nhỏ hơn ở độ đo thân trên có thể do khớp ở nửa người trên dễ học hơn
+từ đầu so với toàn bộ 17 khớp, nhưng chênh lệch vẫn rất lớn: với 127 nghìn mẫu, dữ liệu COCO chưa đủ để học đặc trưng thị giác từ đầu trong 6 epoch.
+Kết luận thực tế là học chuyển giao không phải tuỳ chọn trong điều kiện tài nguyên của dự án.
+
+\paragraph{Độ rộng Gauss.}
+Từ $\sigma=1{,}5$ lên 2 tăng 2,1 điểm AP, từ 2 lên 3 chỉ tăng 0,6 điểm: lợi ích giảm dần. Đốm quá hẹp khiến nhãn thưa (ít điểm ảnh có giá trị lớn)
+và khó học khi lịch ngắn; đốm rộng hơn làm nhãn mượt nhưng sai số định vị sau giải mã có thể tăng ở lịch dài. Hướng thử tiếp theo hợp lý là
+$\sigma=2$ và $\sigma=3$ trên lịch đủ dài, nhiều seed.
+
+\paragraph{Mức tin cậy.}
+Các chênh lệch dưới 1 điểm (ví dụ giữa mức hình học và mức màu sắc) nằm trong vùng chưa phân biệt được với dao động giữa các seed. Chỉ nên
+tin vào ba kết luận lớn: ImageNet quan trọng nhất, phép lấy nửa người có lợi cho thân trên, và $\sigma=1{,}5$ kém hơn.
+
+\section{Chọn model theo thiết bị}
+\label{sec:chon-model-thiet-bi}
+\subsection{Độ chính xác đối chiếu với tốc độ}
+\begin{table}[H]
+  \centering
+  \caption{Đánh đổi giữa độ chính xác và tốc độ (phần model, từ bảng~\ref{tab:ap}, \ref{tab:do-tre} và \ref{tab:loi})}
+  \label{tab:pareto}
+  \begin{tabular}{l r r r r r}
+    \toprule
+    \textbf{Model} & \textbf{AP} & \textbf{Thất bại (\%)} & \textbf{A2000 (ms)} & \textbf{CPU (ms)} & \textbf{FPS trên CPU} \\
+    \midrule
+    ResNet18     & 61,8 & 12,5 & 3,7 & 56 & 18 \\
+    ViT-S        & 65,1 & 10,3 & 5,4 & 95 & 11 \\
+    MobileOne-S1 & 59,0 & 13,6 & 2,6 & 30 & 33 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Không model nào vừa nhanh hơn vừa chính xác hơn một model khác trên cả hai thiết bị, nên cả ba nằm trên biên đánh đổi.
+Chi phí biên trên CPU: từ MobileOne-S1 lên ResNet18 được 2,8 điểm AP với 26\,ms thêm (khoảng 0,11 điểm/ms); từ ResNet18 lên ViT-S được 3,3 điểm AP với 39\,ms thêm
+(khoảng 0,08 điểm/ms). Lợi ích mỗi mili giây giảm dần, và quan trọng hơn, chỉ MobileOne-S1 nằm trong ngân sách khoảng 33\,ms của một khung hình trên CPU. Trên GPU thì cả ba
+đều dưới 6\,ms nên tốc độ không còn là ràng buộc.
+
+\subsection{Phần model chỉ là một phần của độ trễ}
+Trong thí nghiệm đầu--cuối (bảng~\ref{tab:e2e}), cắt ảnh và mã hoá JPEG ở trình duyệt chiếm khoảng 46--53\% độ trễ tổng (8,6--9,9\,ms), server 7,1--8,1\,ms, phần còn lại khoảng
+2\,ms (truyền, vẽ, trung vị không cộng chính xác). Ba model chỉ chênh nhau không quá 1,2\,ms ở tổng. Do đó:
+\begin{itemize}
+  \item Khi có GPU, đổi sang model nhỏ hơn gần như không rút ngắn được độ trễ cảm nhận, trong khi mất độ chính xác. Chọn ViT-S là hợp lý.
+  \item Muốn giảm thêm độ trễ trên máy có GPU, nơi đáng tối ưu là phía client (độ phân giải gửi lên, chất lượng JPEG) hơn là model.
+  \item Phân vị 95 ở mức 41--44\,ms, vượt ngân sách 33\,ms, nghĩa là cứ vài chục khung lại có một khung chậm. Nguyên nhân chưa được điều tra
+    (có thể là thu gom rác của trình duyệt, tranh chấp GPU giữa model và vẽ 3D trên cùng máy, hoặc lập lịch của hệ điều hành). Đây là mục nên làm tiếp
+    vì cảm giác ``giật'' của người chơi gắn với đuôi phân bố hơn là trung vị.
+\end{itemize}
+
+\subsection{Khuyến nghị}
+\begin{table}[H]
+  \centering
+  \caption{Cấu hình khuyến nghị theo thiết bị}
+  \label{tab:khuyen-nghi}
+  \begin{tabularx}{\textwidth}{l l X}
+    \toprule
+    \textbf{Thiết bị} & \textbf{Model} & \textbf{Lý do} \\
+    \midrule
+    Có GPU rời & ViT-S & Chính xác nhất, ít thất bại nhất ở nhóm khó; độ trễ đầu--cuối không khác ResNet18. \\
+    Chỉ có CPU & MobileOne-S1 & Duy nhất đạt gần 33\,ms; AP thấp hơn nhưng mới huấn luyện 11/30 epoch. \\
+    Cần cân bằng, hoặc không chắc thiết bị & ResNet18 & Chạy được cả hai nơi (56\,ms CPU, 3,7\,ms GPU) và là mốc so sánh. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+Vì web cho phép chọn model trước khi chơi, khuyến nghị này có thể áp dụng trực tiếp thay vì đặt cứng bằng biến môi trường.
+
+\section{Phân tích khâu điều khiển}
+\subsection{Công thức và học máy bổ sung cho nhau}
+Trên cùng cửa sổ 0,5\,s, Random Forest hơn công thức 0,204 điểm macro-F1 (0,792 so với 0,588, tương đương 35\% tương đối). Toàn bộ khoảng cách đến từ lớp vỗ cánh
+(F1 0,780 so với 0), trong khi bốn lớp còn lại công thức vẫn đạt 0,69--0,77 ở ngưỡng mặc định. Ngược lại, công thức ít báo nhầm hơn
+khi đứng yên (2,8\% so với 10,4\%, gấp khoảng 3,7 lần).
+Đây là lý do có chế độ \texttt{hybrid}: rẽ và bổ nhào vẫn tính bằng công thức, nơi nó đủ tốt và ổn định; với vỗ cánh, công thức bắt cú đập đầu tiên còn
+mô hình học giữ lực khi vỗ liên tục, và bộ phân loại chỉ nhận lớp khi xác suất đạt ngưỡng tối thiểu để hạn chế báo nhầm.
+Với trò chơi, hai loại lỗi có giá khác nhau: báo nhầm vỗ cánh khi đứng yên làm chim bay lên ngoài ý muốn, còn bỏ sót vỗ cánh khiến chim không bay lên được.
+Hành động nào khó chịu hơn còn phụ thuộc người chơi và chưa được khảo sát.
+
+\subsection{Giới hạn nằm ở cách biểu diễn, không ở ngưỡng}
+Tinh chỉnh ngưỡng bằng lưới không nâng macro-F1 của công thức (0,593 so với 0,588), còn đổi sang mô hình học với cùng 7 đặc trưng lại nâng 0,2 điểm.
+Hai phép thử này cùng chỉ ra rằng sai lệch nằm ở việc công thức dùng một số ít luật cứng trên đặc trưng tức thời, còn vỗ cánh là động tác theo thời gian.
+Phân tích độ quan trọng của đặc trưng củng cố điều này: độ nghiêng và hai góc cánh là ba đặc trưng model dựa vào nhiều nhất khi xáo trộn
+(giảm 0,081, 0,066, 0,032), còn vận tốc gần như không đóng góp ($-0{,}001$). Vì vận tốc là đặc trưng duy nhất mang thông tin thời gian trong bộ 7 đặc trưng,
+kết quả này gợi ý rằng ở tốc độ quay 4--5 FPS, thông tin động bị mất; bộ phân loại 72 đặc trưng trên cửa sổ 12 mốc được dựng để bù lại,
+nhưng nhóm chưa tách riêng đóng góp của phần đặc trưng theo thời gian.
+
+\subsection{Độ dài cửa sổ và số mẫu}
+Macro-F1 ở ba độ dài cửa sổ (0,876 ở 0,4\,s, 0,806 ở 0,6\,s, 0,849 ở 0,8\,s) không đơn điệu, nhưng không nên đọc đây là ``0,4 giây tốt nhất''.
+Số cửa sổ dùng được khác nhau nhiều (525, 1.046 và 1.919) vì quy tắc loại cửa sổ bị mất khung ở tốc độ quay thấp; ba cấu hình thực chất
+được đánh giá trên ba tập con khác nhau. Điểm cao nhất ở cửa sổ ngắn nhất, vốn có ít mẫu nhất (8\%), có thể phản ánh việc chỉ giữ lại đoạn quay mượt nhất.
+Cách đọc đúng là: cả ba đều ở mức 0,8--0,88, và cần dữ liệu quay tốc độ cao hơn để chọn độ dài cửa sổ một cách có căn cứ.
+
+\subsection{Khoảng cách đến camera}
+Quay ở 1\,m rồi kiểm tra ở 2\,m đạt 0,83--0,88 với mọi cách biểu diễn; chiều ngược lại giảm xuống 0,64--0,75. Sự bất đối xứng này hợp lý: ở 2\,m người nhỏ và toàn bộ cánh tay
+nằm trong khung, còn ở 1\,m tay thường ra ngoài khung hoặc bị cắt nên đặc trưng bị khuyết. Bộ 7 đặc trưng tốt nhất ở chiều 1\,m $\to$ 2\,m (0,880)
+nhưng kém nhất ở chiều ngược lại (0,644), tức chuẩn hoá theo cơ thể giúp ở điều kiện dễ và không giúp (thậm chí hại) ở điều kiện khó. Cần ít nhất vài người
+và nhiều khoảng cách mới kết luận được; hiện nên xem đây là cảnh báo về độ bền chứ không phải xếp hạng cách biểu diễn.
+
+\subsection{Đánh đổi của bộ lọc}
+Bảng~\ref{tab:bo-loc} cho thấy lợi ích giảm dần rất nhanh. Với độ nâng tay, EMA $\alpha=0{,}5$ giảm rung 18\% với 52\,ms trễ; hạ $\alpha$ xuống 0,25 chỉ giảm thêm 12 điểm phần trăm
+nhưng gấp đôi độ trễ (115\,ms). Với độ nghiêng, hạ $\alpha$ từ 0,5 xuống 0,25 gần như không giảm thêm rung (2,52 xuống 2,50) nhưng độ trễ tăng 2,6 lần (112 lên 293\,ms).
+Độ trễ 293\,ms gấp hơn chín lần chu kỳ một khung hình 30 FPS, nên người chơi sẽ thấy chim phản ứng chậm rõ rệt (nhóm chưa đo cảm nhận của người chơi). Bộ One-Euro đang dùng giảm rung ít (5--6\%) nhưng giữ trễ ở 15--58\,ms; chọn ưu tiên độ trễ là phù hợp với bản chất phản xạ nhanh của trò chơi.
+
+\section{Mối đe doạ với tính đúng đắn của kết luận}
+\begin{table}[H]
+  \centering
+  \caption{Các nguồn sai lệch chính và tác động tới kết luận}
+  \label{tab:de-doa}
+  \begin{tabularx}{\textwidth}{l X X}
+    \toprule
+    \textbf{Nguồn} & \textbf{Ảnh hưởng} & \textbf{Kết luận bị ảnh hưởng} \\
+    \midrule
+    Số epoch khác nhau giữa ba model & Khoảng cách AP có thể do lịch chứ không do kiến trúc & Xếp hạng ViT-S, ResNet18, MobileOne-S1 \\
+    Đánh giá có bbox của nhãn & Điều kiện dễ hơn khi chạy thật & Mọi con số AP và PCK tuyệt đối \\
+    Val là tập chọn \texttt{best.pt} & Hơi lạc quan cho cả ba model & Số AP tuyệt đối \\
+    Ablation một seed, lịch ngắn & Chênh dưới 1 điểm chưa phân biệt được & Thứ hạng $\sigma$ và các mức tăng cường nhỏ \\
+    Dữ liệu hành động một người, 4--5 FPS & Số cửa sổ thấp, không kiểm tra người lạ & Macro-F1 0,876, độ dài cửa sổ \\
+    Không có ảnh webcam & Không đo được khác biệt miền COCO và webcam & Dự đoán hiệu quả của tăng cường nửa người \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\section{Tổng hợp}
+Ba điều đáng nhớ nhất từ các phân tích trên:
+\begin{enumerate}
+  \item \textbf{Độ đo phải khớp với mục tiêu.} AP chuẩn xếp hạng cấu hình tăng cường ngược với độ đo gần webcam; chọn theo AP một mình sẽ cho kết quả
+    tệ hơn ở điều kiện thật.
+  \item \textbf{Lỗi tập trung ở nơi khó nhất.} Hơn một nửa ca thất bại nằm ở nhóm người chỉ có 1--5 khớp; đây cũng là nhóm ViT-S cải thiện nhiều nhất, và là nhóm ít xảy ra khi người chơi dang tay trước webcam.
+  \item \textbf{Chọn model theo thiết bị, và nhìn cả đường đi của khung hình.} Phần server (gồm cả model) chỉ chiếm chừng 40\% độ trễ đầu--cuối, còn cắt ảnh và mã hoá ở trình duyệt chiếm hơn một nửa; trên máy có GPU, độ chính xác nên được ưu tiên, còn trên CPU
+    thì tốc độ quyết định.
+\end{enumerate}

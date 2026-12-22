@@ -17,7 +17,7 @@ Cách quay đủ cho mục B (mỗi session ~3 phút với --rounds 4):
   - 3 session ở 1m (--distance 1m)     -> chọn ngưỡng + kiểm leave-one-session-out
   - 2 session ở 2m (--distance 2m)     -> thí nghiệm train 1m / test 2m (đặc trưng chuẩn hoá vs thô)
   - nên đổi áo / nền / ánh sáng giữa các session để các lần quay thật sự độc lập
-Phím: q hoặc ESC = dừng và lưu.
+Phím: q hoặc ESC = dừng và lưu; s = chụp giao diện (cần --snap-dir để chọn thư mục).
 """
 import argparse
 import os
@@ -124,12 +124,13 @@ def draw_ui(img, kp, state, mode, n, fps, manual_label, person_seen):
 
 # ---------------------------------------------------------------- vòng ghi
 def record(session, get_raw, cap, protocol, *, mode="guided", aspect=3 / 4, jpeg=True, show=True,
-           clock=time.perf_counter, max_frames=None):
+           clock=time.perf_counter, max_frames=None, zoom=1.0, snap_dir=None):
     """session.process(img, t) -> (kp_filtered(17,3), box); get_raw() -> khớp thô của lần process gần nhất."""
     tl = timeline(protocol)
     total = tl[-1][1] if tl else float("inf")
     T, KP, RAW, LAB, MS = [], [], [], [], []
     manual_label, t0, fps, wh = IGNORE, None, 0.0, None
+    snapped = set()
     try:
         while True:
             ok, frame = cap.read()
@@ -157,10 +158,23 @@ def record(session, get_raw, cap, protocol, *, mode="guided", aspect=3 / 4, jpeg
                 break
             if show:
                 seen = kp[5, 2] > 0.3 and kp[6, 2] > 0.3
-                cv2.imshow("record_session (q = dung & luu)", draw_ui(img, kp, st, mode, len(T), fps, manual_label, seen))
+                ui = draw_ui(img, kp, st, mode, len(T), fps, manual_label, seen)
+                if zoom != 1.0:  # chỉ phóng to phần HIỂN THỊ; dữ liệu và ảnh đưa vào model không đổi
+                    ui = cv2.resize(ui, None, fx=zoom, fy=zoom, interpolation=cv2.INTER_LINEAR)
+                if snap_dir and st:  # tự chụp giao diện: 1 ảnh "chuẩn bị" + 1 ảnh giữa mỗi lớp (lần đầu gặp)
+                    a, b = tl[st[1]][0], tl[st[1]][1]
+                    key_s = "chuanbi" if st[0] == IGNORE else CLASSES[st[0]]
+                    if key_s not in snapped and t >= (a + b) / 2:
+                        snapped.add(key_s)
+                        Path(snap_dir).mkdir(parents=True, exist_ok=True)
+                        cv2.imwrite(str(Path(snap_dir) / f"ui_{key_s}.png"), ui)
+                cv2.imshow("record_session (q = dung & luu)", ui)
                 key = cv2.waitKey(1) & 0xFF
                 if key in (27, ord("q")):
                     break
+                if key == ord("s"):  # chụp tay giao diện hiện tại
+                    Path(snap_dir or ".").mkdir(parents=True, exist_ok=True)
+                    cv2.imwrite(str(Path(snap_dir or ".") / f"ui_{len(T):05d}.png"), ui)
                 if mode == "manual" and chr(key) in "012345" and key != 255:
                     manual_label = IGNORE if key == ord("0") else int(chr(key)) - 1
     finally:
@@ -188,6 +202,9 @@ def main():
     ap.add_argument("--rounds", type=int, default=4, help="số vòng (guided); mỗi vòng ~43s")
     ap.add_argument("--seed", type=int, default=0, help="seed xáo thứ tự động tác")
     ap.add_argument("--landscape", action="store_true", help="khung 4:3 như ?cam=ngang của game")
+    ap.add_argument("--cam-size", default="1280x960", help="độ phân giải camera, ví dụ 640x480 (nhanh hơn)")
+    ap.add_argument("--zoom", type=float, default=1.4, help="phóng to cửa sổ hiển thị (chỉ ảnh hiển thị, không đổi dữ liệu quay)")
+    ap.add_argument("--snap-dir", default=None, help="thư mục lưu ảnh chụp giao diện (tự chụp mỗi lớp; phím s = chụp tay)")
     ap.add_argument("--no-jpeg", action="store_true", help="bỏ bước nén JPEG q=0.8 (mặc định bật cho giống game)")
     ap.add_argument("--out", default=str(ROOT / "data" / "sessions"))
     args = ap.parse_args()
@@ -207,17 +224,26 @@ def main():
     session = PoseSession(engine)
 
     cap = cv2.VideoCapture(args.camera)
-    cap.set(cv2.CAP_PROP_FRAME_WIDTH, 1280); cap.set(cv2.CAP_PROP_FRAME_HEIGHT, 960)  # như web/pose.js
+    # MJPG + 30 FPS: mặc định OpenCV mở camera ở YUYV, độ phân giải cao thường chỉ còn 10-15 FPS
+    cap.set(cv2.CAP_PROP_FOURCC, cv2.VideoWriter_fourcc(*"MJPG"))
+    cw, ch = (int(v) for v in args.cam_size.lower().split("x"))
+    cap.set(cv2.CAP_PROP_FRAME_WIDTH, cw); cap.set(cv2.CAP_PROP_FRAME_HEIGHT, ch)
+    cap.set(cv2.CAP_PROP_FPS, 30)
     if not cap.isOpened():
         raise SystemExit(f"Không mở được camera {args.camera}")
     cam_wh = (int(cap.get(cv2.CAP_PROP_FRAME_WIDTH)), int(cap.get(cv2.CAP_PROP_FRAME_HEIGHT)))
+    t_c = time.perf_counter()
+    for _ in range(30):
+        cap.read()
+    print(f"Camera đọc được khoảng {30 / (time.perf_counter() - t_c):.0f} khung/giây ở {cam_wh[0]}x{cam_wh[1]} "
+          f"(chưa tính model). Dưới 20: tăng ánh sáng phòng hoặc thử --cam-size 640x480.")
     aspect = 4 / 3 if args.landscape else 3 / 4
     proto = build_protocol(args.rounds, args.seed) if args.mode == "guided" else []
     if proto:
         print(f"Lịch quay: {timeline(proto)[-1][1]:.0f}s. Đứng cách camera {args.distance}, thấy rõ 2 vai + 2 tay dang ngang.")
         print("Bắt đầu sau 3 giây... (q/ESC để dừng và lưu)"); time.sleep(3)
     t, kp, raw, lab, ms, wh = record(session, lambda: holder["raw"], cap, proto, mode=args.mode, aspect=aspect,
-                                 jpeg=not args.no_jpeg)
+                                 jpeg=not args.no_jpeg, zoom=args.zoom, snap_dir=args.snap_dir)
     cap.release()
     if len(t) < 10:
         raise SystemExit("Quá ít khung, không lưu.")

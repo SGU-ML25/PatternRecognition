@@ -11,13 +11,14 @@
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); overflow: hidden; }
 
-/* Khung webcam dọc (3:4) bên trái, game bên phải: khung dọc chứa được cả người từ đầu đến chân.
-   --cam-aspect do main.js đặt theo FRAME_ASPECT (?cam=ngang -> 4:3). */
+/* Khung webcam bên trái, game bên phải. Khung giữ đúng tỉ lệ (không bị cover cắt mất tay).
+   --cam-aspect do main.js đặt theo FRAME_ASPECT (mặc định 4:3, ?cam=doc -> 3:4). */
 #app { display: flex; height: 100vh; }
 
 #cam-panel {
   position: relative; background: #1b1f2e; overflow: hidden;
-  flex: 0 0 auto; height: 100%; aspect-ratio: var(--cam-aspect, 0.75); max-width: 50vw;
+  flex: 0 0 auto; align-self: flex-end; aspect-ratio: var(--cam-aspect, 1.333);
+  width: min(50vw, calc(100vh * var(--cam-aspect, 1.333)));
 }
 #cam, #cam-overlay {
   position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
@@ -85,7 +86,7 @@ html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); 
 .overlay#calib { background: transparent; place-items: end center; padding-bottom: 8vh; }
 /* Màn hình ngang: thẻ hiệu chỉnh nằm trên phần game, không che chân trong khung webcam */
 @media (min-aspect-ratio: 5/4) {
-  .overlay#calib { left: min(calc(100vh * var(--cam-aspect, 0.75)), 50vw); }
+  .overlay#calib { left: min(calc(100vh * var(--cam-aspect, 1.333)), 50vw); }
 }
 .card {
   width: min(560px, 100%); background: var(--panel); border: 1px solid #ffffff1a; border-radius: 18px;
@@ -112,8 +113,15 @@ button:disabled { opacity: .45; cursor: not-allowed; }
 .progress { height: 8px; background: #ffffff1a; border-radius: 99px; overflow: hidden; margin-top: 10px; }
 #calib-bar { height: 100%; width: 0; background: var(--gold); transition: width .1s; }
 
-/* Màn hình dọc / hẹp: xếp chồng — webcam dọc ở trên (giữa), game ở dưới */
+/* Màn hình dọc / hẹp: xếp chồng — webcam ở trên (giữa), game ở dưới */
 @media (max-aspect-ratio: 5/4) {
   #app { flex-direction: column; }
-  #cam-panel { height: 44vh; max-width: 100%; align-self: center; }
+  #cam-panel { width: min(100%, calc(44vh * var(--cam-aspect, 1.333))); align-self: center; }
 }
+
+.opts { display: grid; gap: 10px; margin-top: 14px; text-align: left; }
+.opts label { display: grid; gap: 4px; font-size: 12px; color: var(--muted); }
+.opts select { font: inherit; font-size: 14px; padding: 8px 10px; border-radius: 8px; color: inherit;
+  background: #ffffff14; border: 1px solid #ffffff2a; }
+.opts select option { color: #111; }
+.opts .hint { margin: 0; font-size: 12px; color: var(--muted); min-height: 1.2em; }

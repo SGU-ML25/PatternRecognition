@@ -19,3 +19,33 @@ python scripts/train_action.py
 .venv/bin/python Report/scripts/phan_tich_them.py
 python Report/scripts/sinh_bang.py
 \end{lstlisting}
+
+\section{Hướng dẫn thu thập dữ liệu}
+\label{sec:huong-dan-thu-thap}
+Mỗi thành viên quay riêng bằng máy của mình; nhiều người quay giúp kiểm tra được khả năng tổng quát hoá sang người mới
+(mục~\ref{sec:chia-du-lieu}). Cần webcam, checkpoint model pose và khoảng trống đủ để dang rộng hai tay.
+
+\subsection*{Chuẩn bị}
+\begin{itemize}
+  \item Đặt camera ngang tầm ngực; ánh sáng đều, không ngược sáng; thấy rõ hai vai và hai tay dang ngang.
+  \item Mỗi người quay ít nhất 3 lần ở 1\,m và 2 lần ở 2\,m (mỗi lần khoảng 3 phút), đổi áo, nền hoặc ánh sáng giữa các lần.
+  \item Đóng các chương trình nặng để camera đạt khoảng 30 khung/giây; dưới 20 khung/giây thì giảm độ phân giải bằng
+    \texttt{--cam-size 640x480}.
+\end{itemize}
+
+\subsection*{Quay}
+\begin{lstlisting}[language=bash]
+SKYPOSE_CKPT=checkpoints/resnet18/best.pt \
+.venv/bin/python scripts/record_session.py --person <ten> \
+    --distance 1m --rounds 4 --landscape --cam-size 1280x720 \
+    --notes "ao xanh, den trang"
+\end{lstlisting}
+Làm theo thanh nhắc trên cửa sổ: vàng là chuẩn bị, xanh là đang ghi nhãn; bấm \texttt{q} hoặc \texttt{Esc} để dừng sớm và vẫn lưu.
+Mỗi lần quay cho một file \texttt{data/sessions/<ten>\_<khoang cach>\_<thoi gian>.npz}.
+
+\subsection*{Kiểm tra và dùng dữ liệu}
+\begin{enumerate}
+  \item Sau mỗi lần quay, đọc số khung từng lớp và tốc độ khung in ra; quay lại nếu lớp nào quá ít khung hoặc tốc độ quá thấp.
+  \item Chép các file \texttt{.npz} vào \texttt{data/sessions/} (thư mục này nhỏ, được đưa vào kho mã nguồn).
+  \item Huấn luyện lại bộ phân loại: \texttt{python scripts/train\_action.py}, rồi đối chiếu kết quả kiểm chéo theo lần quay.
+\end{enumerate}

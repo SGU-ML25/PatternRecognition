@@ -129,6 +129,30 @@ Với phân loại động tác, $P = \frac{TP}{TP+FP}$, $R = \frac{TP}{TP+FN}$,
 \textbf{LOSO} (leave-one-session-out) lần lượt giữ một lần quay làm tập kiểm tra, tránh để các cửa sổ gần như trùng
 nhau của cùng một lần quay xuất hiện ở cả hai tập.
 
+
+\subsection{Vì sao chọn các độ đo này}
+Mỗi độ đo trả lời một câu hỏi khác nhau, và không độ đo nào đứng riêng đủ cho bài toán điều khiển bằng webcam.
+\begin{itemize}
+  \item \textbf{OKS và AP} là chuẩn của COCO nên so sánh được với các công trình khác. OKS chuẩn hoá sai số theo diện tích người và
+    theo độ khó của từng khớp, nên một sai số vài pixel không bị tính ngang nhau giữa người nhỏ và người lớn, giữa mắt và hông.
+    AP50 cho biết model có \emph{tìm đúng} người hay không, còn AP75 cho biết vị trí khớp có \emph{chính xác} hay không.
+  \item \textbf{PCK theo từng khớp} dễ diễn giải và cho thấy khớp nào yếu (bảng~\ref{tab:tung-khop}); ba ngưỡng 0,05, 0,1 và 0,2
+    cho thấy sai số tăng dần thay vì chỉ một con số.
+  \item \textbf{PCK trên khớp điều khiển} chỉ tính vai, khuỷu, cổ tay và hông. AP là trung bình trên cả 17 khớp, trong đó mắt, tai
+    và chân trò chơi không dùng đến, nên AP có thể tăng mà chất lượng điều khiển không tăng.
+  \item \textbf{PCK trên tập ``thân trên''} cắt val còn nửa người trên để gần với khung hình webcam, nơi người chơi ngồi gần
+    và chỉ thấy từ hông trở lên. Chênh lệch giữa độ đo này và AP chuẩn chính là bằng chứng cho thấy AP chưa đại diện cho
+    điều kiện chơi thật (mục~\ref{sec:ablation}).
+  \item \textbf{Tỉ lệ thất bại} (OKS dưới 0,5) đếm số người mà model gần như hỏng. Giá trị trung bình có thể che các ca hỏng nặng,
+    trong khi một ca hỏng khiến chim bay sai ngay lập tức.
+  \item \textbf{Độ trễ} đo bằng mili giây trên từng loại thiết bị, vì ngân sách mỗi khung hình chỉ khoảng 33\,ms (30 FPS) và số tham số
+    không phản ánh tốc độ thực tế.
+  \item \textbf{Macro-F1} được chọn làm độ đo chính cho phân loại hành động vì các lớp không cân bằng (đứng yên chiếm nhiều hơn vỗ cánh);
+    accuracy sẽ bị lớp lớn chi phối. Ma trận nhầm lẫn bổ sung thông tin nhầm lớp nào với lớp nào.
+  \item \textbf{LOSO} là cách chia dữ liệu chứ không phải độ đo: các cửa sổ liền kề trong cùng một lần quay gần như trùng nhau, nên chia
+    ngẫu nhiên theo cửa sổ sẽ cho điểm cao giả.
+\end{itemize}
+
 \section{Bộ lọc One-Euro}
 Bộ lọc One-Euro~\cite{casiez2012oneeuro} là lọc thông thấp bậc một
 $\hat x_t = \alpha x_t + (1-\alpha)\hat x_{t-1}$ có tần số cắt thay đổi theo tốc độ:

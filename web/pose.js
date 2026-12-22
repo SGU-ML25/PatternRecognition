@@ -1,10 +1,10 @@
 // Client webcam: gửi JPEG lên /ws/pose (stop-and-wait), nhận khớp + lệnh điều khiển.
 const SKELETON = [[5, 6], [5, 7], [7, 9], [6, 8], [8, 10], [5, 11], [6, 12], [11, 12],
   [11, 13], [13, 15], [12, 14], [14, 16], [0, 1], [0, 2], [1, 3], [2, 4]];
-const SEND_LONG = 480, MIN_SCORE = 0.3;
-// Khung dọc 3:4 (mặc định) để thấy được cả người từ đầu đến chân; ?cam=ngang để dùng khung 4:3 cũ.
-// Webcam laptop thường chỉ có cảm biến ngang -> khung dọc là phần giữa ảnh (hẹp hơn theo chiều ngang).
-export const FRAME_ASPECT = new URLSearchParams(location.search).get('cam') === 'ngang' ? 4 / 3 : 3 / 4;
+const MIN_SCORE = 0.3;
+// Khung ngang 4:3 (mặc định) để đủ chỗ dang hai tay; ?cam=doc để dùng khung dọc 3:4 (cả người từ đầu đến chân).
+// Webcam laptop thường chỉ có cảm biến ngang -> khung dọc là phần giữa ảnh, dễ mất cánh tay.
+export const FRAME_ASPECT = new URLSearchParams(location.search).get('cam') === 'doc' ? 3 / 4 : 4 / 3;
 
 export class PoseClient {
   constructor(video, overlay, statsEl) {
@@ -14,24 +14,30 @@ export class PoseClient {
     this.statsEl = statsEl;
     this.grab = document.createElement('canvas');
     this.gctx = this.grab.getContext('2d');
+    this.sendLong = 480;      // cạnh dài ảnh gửi lên server (px); chọn ở menu hoặc ?send=
     this.crop = null;         // vùng (x, y, w, h) của video gửi lên model
     this.latest = null;       // kết quả mới nhất từ server
     this.running = false;
     this.fps = 0; this._frames = 0; this._t0 = performance.now();
   }
 
-  async start() {
+  async start(opts = {}) {
     // Xin độ phân giải cao hơn để phần cắt dọc vẫn đủ nét; camera dọc (điện thoại) sẽ trả thẳng khung dọc
     const stream = await navigator.mediaDevices.getUserMedia({
       video: { width: { ideal: 1280 }, height: { ideal: 960 }, facingMode: 'user' }, audio: false });
+    this.sendLong = +(opts.send || new URLSearchParams(location.search).get('send') || 480);
     this.video.srcObject = stream;
     await this.video.play();
     this._setupCrop();
     this.video.addEventListener('resize', () => this._setupCrop());
     const proto = location.protocol === 'https:' ? 'wss' : 'ws';
     // ?control=formula|hybrid|model trên URL game -> chọn cách điều khiển cho kết nối này (so sánh 3 phương án)
-    const control = new URLSearchParams(location.search).get('control');
-    this.ws = new WebSocket(`${proto}://${location.host}/ws/pose${control ? `?control=${encodeURIComponent(control)}` : ''}`);
+    // opts.model / opts.control (chọn ở menu) ưu tiên hơn tham số URL; model nạp lần đầu có thể mất vài giây
+    const q = new URLSearchParams(location.search), params = new URLSearchParams();
+    const model = opts.model || q.get('model'), control = opts.control || q.get('control');
+    if (model) params.set('model', model);
+    if (control) params.set('control', control);
+    this.ws = new WebSocket(`${proto}://${location.host}/ws/pose${params.size ? `?${params}` : ''}`);
     this.ws.binaryType = 'arraybuffer';
     await new Promise((ok, fail) => { this.ws.onopen = ok; this.ws.onerror = fail; });
     this.ws.onmessage = (e) => this._onResult(JSON.parse(e.data));
@@ -51,7 +57,7 @@ export class PoseClient {
     let w = vw, h = vh;
     if (vw / vh > FRAME_ASPECT) w = Math.round(vh * FRAME_ASPECT); else h = Math.round(vw / FRAME_ASPECT);
     this.crop = { x: (vw - w) / 2, y: (vh - h) / 2, w, h };
-    const k = SEND_LONG / Math.max(w, h);
+    const k = Math.min(1, this.sendLong / Math.max(w, h));
     this.grab.width = Math.round(w * k); this.grab.height = Math.round(h * k);
   }
 

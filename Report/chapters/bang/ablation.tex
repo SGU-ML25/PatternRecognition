@@ -1,0 +1,20 @@
+% Sinh bởi Report/scripts/sinh_bang.py --- không sửa tay
+\begin{table}[H]
+  \centering
+  \small
+  \caption{Ablation thu nhỏ (ResNet18, 16.000 mẫu, 6 epoch, 1 seed). AP, PCK@0.1 tính theo \%; loss nhân $10^4$}
+  \label{tab:ablation}
+  \begin{tabular}{l rrrrr}
+    \toprule
+    \textbf{Cấu hình} & \textbf{AP} & \textbf{AP50} & \textbf{PCK điều khiển} & \textbf{PCK thân trên} & \textbf{Loss} \\
+    \midrule
+    Không tăng cường & 43,7 & 74,5 & 77,1 & 73,6 & 2,02 \\
+    Hình học (xoay, phóng, dịch, lật) & 40,9 & 73,2 & 76,2 & 75,2 & 4,72 \\
+    Màu sắc và che ngẫu nhiên & 40,4 & 73,1 & 75,9 & 74,6 & 4,95 \\
+    Đầy đủ, $\sigma=2$ (đang dùng) & 40,5 & 73,9 & 76,6 & 79,8 & 4,95 \\
+    Đầy đủ, $\sigma=1{,}5$ & 38,4 & 72,5 & 74,7 & 77,6 & 3,30 \\
+    Đầy đủ, $\sigma=3$ & 41,1 & 74,1 & 78,0 & 81,4 & 8,47 \\
+    Đầy đủ, không khởi tạo ImageNet & 24,6 & 57,8 & 64,0 & 67,9 & 6,28 \\
+    \bottomrule
+  \end{tabular}
+\end{table}

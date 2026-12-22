@@ -1,0 +1,41 @@
+[2026-12-17 13:18:39] ===== Bắt đầu: training/train.py --backbone resnet18 --epochs 6 --bs 32 --limit 16000 --seed 0 --workers 6 --out /tmp/claude-1000/s/092462173687/scratchpad/abl2/sigma3 --aug full --sigma 3
+[2026-12-17 13:18:39] config: {'backbone': 'resnet18', 'epochs': 6, 'aug': 'full', 'sigma': 3.0, 'bs': 32, 'lr': 0.001, 'max_hours': 0, 'workers': 6, 'limit': 16000, 'eval_limit': 0, 'out': '/tmp/claude-1000/s/092462173687/scratchpad/abl2/sigma3', 'seed': 0, 'scratch': False, 'resume': False, 'resume_from': None}
+[2026-12-17 13:18:39] torch 2.15.0+cu132 | GPU: ['NVIDIA RTX A2000 Laptop GPU']
+[2026-12-17 13:18:40] resnet18: 16000 mẫu train, 500 iter/epoch, 6352 mẫu val
+[2026-12-17 13:18:46] ep 1 it 0/500 loss 0.002325 lr 4.00e-06 5 img/s | RAM train 2.7 GB, máy còn 3.7 GB
+[2026-12-17 13:20:20] ep 1 it 200/500 loss 0.001724 lr 4.00e-04 64 img/s | RAM train 2.7 GB, máy còn 4.0 GB
+[2026-12-17 13:21:54] ep 1 it 400/500 loss 0.001561 lr 7.69e-04 66 img/s | RAM train 2.7 GB, máy còn 4.0 GB
+[2026-12-17 13:23:43] == ep 1: loss 0.001517 AP 0.1713 AP50 0.5000 PCK@0.1(control) 0.6155 (5.1 phút)
+[2026-12-17 13:23:44]    -> best.pt (AP 0.1713)
+[2026-12-17 13:23:44]    sau epoch 1: RAM train 3.2 GB, máy còn 3.1 GB -> dọn: RAM train 3.2 GB, máy còn 3.2 GB
+[2026-12-17 13:23:44] ep 2 it 0/500 loss 0.001412 lr 9.33e-04 55 img/s | RAM train 3.2 GB, máy còn 3.2 GB
+[2026-12-17 13:25:18] ep 2 it 200/500 loss 0.001267 lr 8.71e-04 68 img/s | RAM train 3.2 GB, máy còn 3.2 GB
+[2026-12-17 13:26:53] ep 2 it 400/500 loss 0.001240 lr 7.93e-04 68 img/s | RAM train 3.2 GB, máy còn 3.2 GB
+[2026-12-17 13:28:39] == ep 2: loss 0.001226 AP 0.2721 AP50 0.6177 PCK@0.1(control) 0.6830 (4.9 phút)
+[2026-12-17 13:28:40]    -> best.pt (AP 0.2721)
+[2026-12-17 13:28:40]    sau epoch 2: RAM train 3.2 GB, máy còn 3.1 GB -> dọn: RAM train 3.2 GB, máy còn 3.1 GB
+[2026-12-17 13:28:40] ep 3 it 0/500 loss 0.001011 lr 7.50e-04 58 img/s | RAM train 3.2 GB, máy còn 3.0 GB
+[2026-12-17 13:30:15] ep 3 it 200/500 loss 0.001113 lr 6.54e-04 68 img/s | RAM train 3.2 GB, máy còn 3.2 GB
+[2026-12-17 13:31:49] ep 3 it 400/500 loss 0.001090 lr 5.52e-04 68 img/s | RAM train 3.2 GB, máy còn 3.2 GB
+[2026-12-17 13:33:35] == ep 3: loss 0.001079 AP 0.3230 AP50 0.6620 PCK@0.1(control) 0.7166 (4.9 phút)
+[2026-12-17 13:33:35]    -> best.pt (AP 0.3230)
+[2026-12-17 13:33:35]    sau epoch 3: RAM train 3.2 GB, máy còn 3.2 GB -> dọn: RAM train 3.2 GB, máy còn 3.2 GB
+[2026-12-17 13:33:36] ep 4 it 0/500 loss 0.000949 lr 4.99e-04 50 img/s | RAM train 3.2 GB, máy còn 3.1 GB
+[2026-12-17 13:35:10] ep 4 it 200/500 loss 0.001007 lr 3.96e-04 68 img/s | RAM train 3.2 GB, máy còn 3.4 GB
+[2026-12-17 13:36:45] ep 4 it 400/500 loss 0.000988 lr 2.96e-04 68 img/s | RAM train 3.2 GB, máy còn 3.4 GB
+[2026-12-17 13:38:31] == ep 4: loss 0.000979 AP 0.3701 AP50 0.7078 PCK@0.1(control) 0.7524 (4.9 phút)
+[2026-12-17 13:38:31]    -> best.pt (AP 0.3701)
+[2026-12-17 13:38:31]    sau epoch 4: RAM train 3.2 GB, máy còn 3.3 GB -> dọn: RAM train 3.2 GB, máy còn 3.3 GB
+[2026-12-17 13:38:32] ep 5 it 0/500 loss 0.000976 lr 2.50e-04 56 img/s | RAM train 3.2 GB, máy còn 3.3 GB
+[2026-12-17 13:40:06] ep 5 it 200/500 loss 0.000907 lr 1.65e-04 68 img/s | RAM train 3.2 GB, máy còn 3.3 GB
+[2026-12-17 13:41:40] ep 5 it 400/500 loss 0.000902 lr 9.52e-05 68 img/s | RAM train 3.2 GB, máy còn 3.4 GB
+[2026-12-17 13:43:26] == ep 5: loss 0.000895 AP 0.4037 AP50 0.7316 PCK@0.1(control) 0.7748 (4.9 phút)
+[2026-12-17 13:43:27]    -> best.pt (AP 0.4037)
+[2026-12-17 13:43:27]    sau epoch 5: RAM train 3.2 GB, máy còn 3.3 GB -> dọn: RAM train 3.2 GB, máy còn 3.3 GB
+[2026-12-17 13:43:27] ep 6 it 0/500 loss 0.000856 lr 6.67e-05 53 img/s | RAM train 3.2 GB, máy còn 3.2 GB
+[2026-12-17 13:45:02] ep 6 it 200/500 loss 0.000849 lr 2.43e-05 68 img/s | RAM train 3.2 GB, máy còn 3.3 GB
+[2026-12-17 13:46:36] ep 6 it 400/500 loss 0.000848 lr 2.68e-06 68 img/s | RAM train 3.2 GB, máy còn 3.3 GB
+[2026-12-17 13:48:22] == ep 6: loss 0.000847 AP 0.4112 AP50 0.7412 PCK@0.1(control) 0.7802 (4.9 phút)
+[2026-12-17 13:48:22]    -> best.pt (AP 0.4112)
+[2026-12-17 13:48:23]    sau epoch 6: RAM train 3.2 GB, máy còn 3.1 GB -> dọn: RAM train 3.2 GB, máy còn 3.1 GB
+[2026-12-17 13:48:23] ===== Xong: best AP 0.4112

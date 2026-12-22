@@ -4,12 +4,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>SkyPose</title>
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=3">
   <script type="importmap">{ "imports": { "three": "./vendor/three.module.min.js" } }</script>
 </head>
 <body>
   <div id="app">
-    <!-- Webcam dọc + skeleton (bên trái; xếp chồng khi màn hình dọc) -->
+    <!-- Webcam + skeleton (bên trái; xếp chồng khi màn hình dọc) -->
     <section id="cam-panel">
       <video id="cam" autoplay playsinline muted></video>
       <canvas id="cam-overlay"></canvas>
@@ -48,6 +48,19 @@
         <tr><td>🫷 Khép tay sát người</td><td>Bổ nhào</td></tr>
       </table>
       <p class="keys">Bàn phím: ← → rẽ · Space vỗ cánh · ↓ bổ nhào</p>
+      <div id="opts" class="opts">
+        <label>Model nhận diện tư thế
+          <select id="sel-model"><option>Đang tải…</option></select></label>
+        <label>Cách phân loại hành động
+          <select id="sel-control"><option>Đang tải…</option></select></label>
+        <label>Độ phân giải ảnh gửi cho model
+          <select id="sel-send">
+            <option value="480">480 px (nhanh, mặc định)</option>
+            <option value="640">640 px</option>
+            <option value="960">960 px (nét nhất, chậm hơn)</option>
+          </select></label>
+        <p id="opt-hint" class="hint"></p>
+      </div>
       <div class="buttons">
         <button id="btn-cam" class="primary">Chơi bằng webcam</button>
         <button id="btn-kb">Chơi bằng bàn phím</button>
@@ -74,6 +87,6 @@
     </div>
   </div>
 
-  <script type="module" src="main.js"></script>
+  <script type="module" src="main.js?v=3"></script>
 </body>
 </html>

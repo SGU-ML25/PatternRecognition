@@ -36,6 +36,72 @@ bị che.
 Có 31,5\% mẫu train không có khớp gối hay cổ chân nào, tức là chỉ thấy nửa thân trên, giống hoàn cảnh webcam.
 Các khớp điều khiển (vai, khuỷu, cổ tay, hông) đều được gán trên 69\% số người.
 
+\subsection{Số khớp được gán và ngưỡng lọc}
+Trong 262.465 chú thích người của train2017, chỉ 149.813 chú thích (57\%) có ít nhất một khớp; phần còn lại là người
+quá nhỏ hoặc quá xa nên không được gán khớp (bảng~\ref{tab:funnel}).
+Với những người có khớp, số khớp phân bố lệch về phía nhiều khớp, đỉnh ở 13--16 khớp (hình~\ref{fig:eda-so-khop}).
+Ngưỡng 5 khớp loại thêm 10,4\% số người đã có nhãn (các cột đỏ).
+
+\begin{table}[H]
+  \centering
+  \caption{Số chú thích người còn lại sau từng bước lọc}
+  \label{tab:funnel}
+  \begin{tabular}{l r r}
+    \toprule
+    \textbf{Bước} & \textbf{train2017} & \textbf{val2017} \\
+    \midrule
+    Tất cả chú thích người & 262.465 & 11.004 \\
+    Bỏ vùng đám đông & 257.253 & 10.777 \\
+    Có ít nhất 1 khớp & 149.813 & 6.352 \\
+    Có ít nhất 5 khớp & 134.214 & 5.647 \\
+    Thêm điều kiện bbox từ $48\times48$ & \textbf{127.392} & 5.361 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+Với val chỉ dùng bước ``có ít nhất 1 khớp'' (6.352 người) để đánh giá đúng chuẩn COCO.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.8\textwidth]{eda-so-khop.png}
+  \caption{Phân bố số khớp được gán trên mỗi người (train2017, đã bỏ người không có khớp)}
+  \label{fig:eda-so-khop}
+\end{figure}
+
+Có hai lý do để giữ ngưỡng 5 khớp ở tập train. Thứ nhất, ở phần đánh giá (mục~\ref{sec:phan-tich-loi}), nhóm người có 1--5 khớp
+là nhóm thất bại gần một nửa số ca (39--50\% tuỳ model), trong khi nhóm 11--17 khớp chỉ 3--5\%. Nghĩa là các mẫu ít khớp
+vừa khó dự đoán, vừa cho ít tín hiệu học: khớp không được gán có trọng số $w_k=0$ nên loss chỉ đến từ 1--4 điểm, còn ảnh
+thường nhỏ và mờ. Thứ hai, ngưỡng này chỉ làm mất 10,4\% mẫu có nhãn nên không làm thiếu dữ liệu.
+Ngưỡng $48\times48$ pixel loại thêm 5,1\% số người có từ 5 khớp trở lên; ở kích thước này, sau khi cắt và phóng lên
+$256\times256$ ảnh bị nội suy mạnh và các khớp gần nhau chỉ cách vài pixel.
+Nhóm chưa kiểm tra bằng thực nghiệm việc hạ ngưỡng xuống 1 hoặc 3 khớp thay đổi AP ra sao; đây là một hạn chế
+(mục~\ref{sec:han-che-du-lieu}).
+
+\subsection{Kích thước người và khớp bị che}
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.8\textwidth]{eda-bbox.png}
+  \caption{Phân bố cạnh dài của bbox (thang log) sau khi lọc}
+  \label{fig:eda-bbox}
+\end{figure}
+
+Cạnh dài bbox có trung vị 185 px ở train và 166 px ở val; 17\% người ở train (22\% ở val) có cạnh dưới 96 px.
+Val có nhiều người nhỏ hơn train vì không bị lọc theo kích thước, đây là một lý do AP trên val thấp hơn so với
+độ chính xác ở người cỡ lớn.
+Khi chơi, người chiếm phần lớn khung hình nên thường thuộc phần đuôi phải của phân bố này (cạnh dài từ khoảng 300 px,
+tức chỉ khoảng 25\% số người train); nhóm chưa đo chính xác tỉ lệ này trên khung webcam.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{eda-visibility.png}
+  \caption{Tỉ lệ người có gán từng khớp, tách khớp nhìn thấy ($v=2$) và khớp bị che ($v=1$)}
+  \label{fig:eda-visibility}
+\end{figure}
+
+Tính trên mọi khớp đã được gán, 11,1\% ở train (12,3\% ở val) có cờ bị che. Tỉ lệ này cao nhất ở hông (16\%) và thấp ở
+mắt, mũi (2--4\%), vì hông thường bị bàn ghế hoặc quần áo che. Hông là khớp điều khiển có nhãn kém tin cậy nhất; điều này khớp với việc hông có PCK@0,05 thấp nhất trong các khớp điều khiển
+(61--65\%, bảng~\ref{tab:tung-khop}). Loss vẫn tính cả khớp $v=1$ với cùng trọng số, nên nhãn của
+chúng có thể nhiễu hơn.
+
 \section{Từ ảnh gốc đến đầu vào model}
 Cả ba model dùng chung một quy trình, nhờ đó kết quả so sánh được với nhau (hình~\ref{fig:tien-xu-ly}).
 
@@ -129,11 +195,84 @@ Khớp không được gán, hoặc nằm ngoài lưới quá $3\sigma$, có tr�
 \end{table}
 Phép lấy nửa người trên và che ngẫu nhiên nhằm thu hẹp khoảng cách này.
 
-\chuatrienkhai{Chưa có thí nghiệm bỏ từng phép tăng cường (ablation), nên chưa chứng minh được đóng góp của mỗi phép.
-Cũng chưa đo độ chính xác trên ảnh webcam có nhãn.}
+Đóng góp của từng nhóm phép tăng cường được đo bằng ablation thu nhỏ ở mục~\ref{sec:ablation}. Độ chính xác trên ảnh
+webcam có nhãn thì chưa đo được, vì dữ liệu tự quay chỉ lưu khớp mà không lưu ảnh (mục~\ref{sec:han-che-du-lieu}).
 
 \section{Dữ liệu webcam tự quay}
 \label{sec:du-lieu-webcam}
+Model pose được huấn luyện trên COCO, nhưng bộ phân loại hành động (chương~\ref{ch:dieu-khien}) cần dữ liệu đúng
+miền sử dụng: chuỗi khớp theo thời gian của một người trước webcam, kèm nhãn động tác. COCO chỉ có ảnh tĩnh nên không dùng
+được cho việc này, vì vậy nhóm tự thu thập dữ liệu. Dữ liệu này vừa để huấn luyện bộ phân loại, vừa để đánh giá phần điều khiển.
+
+\subsection{Thiết kế thu thập}
+Mục tiêu là có đủ mẫu của năm lớp (bảng~\ref{tab:lop}) với nhãn đáng tin, trong điều kiện giống lúc chơi. Nhóm chọn ba nguyên tắc:
+\begin{itemize}
+  \item \textbf{Cùng pipeline với trò chơi.} Mỗi khung đi qua đúng các bước của game (cắt khung, JPEG, model pose, tracker, lọc),
+    nên đặc trưng học được có cùng phân bố với lúc chạy thật, kể cả nhiễu và độ trễ của bộ lọc.
+  \item \textbf{Nhãn theo lịch, không gán tay.} Màn hình nhắc từng động tác theo một lịch cố định nên nhãn gắn với thời gian
+    chính xác tới từng khung, không phụ thuộc phản xạ bấm phím của người quay.
+  \item \textbf{Nhiều lần quay độc lập.} Mỗi lần quay là một đơn vị riêng khi chia tập huấn luyện/kiểm tra (mục~\ref{sec:chia-du-lieu}),
+    nên cần nhiều lần quay ở khoảng cách khác nhau thay vì một lần quay dài.
+\end{itemize}
+
+\begin{algorithm}[H]
+  \caption{Một lần quay theo lịch}
+  \begin{algorithmic}[1]
+    \REQUIRE số vòng $R=4$, hạt giống ngẫu nhiên, khoảng cách tới camera
+    \FOR{mỗi vòng}
+      \STATE xáo ngẫu nhiên thứ tự bốn động tác \texttt{left}, \texttt{right}, \texttt{flap}, \texttt{dive}
+      \FOR{mỗi lớp trong (\texttt{idle}, bốn động tác đã xáo, \texttt{idle})}
+        \STATE nhắc ``chuẩn bị'' 2 giây, gán nhãn $-1$ (bỏ qua)
+        \STATE nhắc động tác 5--6 giây, gán nhãn của lớp đó
+      \ENDFOR
+    \ENDFOR
+    \FOR{mỗi khung đọc được từ camera}
+      \STATE chạy pipeline của game; lưu thời gian, khớp sau lọc, khớp thô, nhãn theo lịch ở thời điểm đó
+    \ENDFOR
+  \end{algorithmic}
+\end{algorithm}
+
+\subsection{Các bước thực hiện một lần quay}
+\begin{enumerate}
+  \item \textbf{Chuẩn bị.} Đặt camera ngang tầm ngực, người quay đứng cách camera 1\,m hoặc 2\,m sao cho thấy rõ hai vai và hai tay
+    dang ngang. Nên đổi áo, nền hoặc ánh sáng giữa các lần để chúng thật sự độc lập. Script đo thử tốc độ đọc camera; dưới 20 khung/giây
+    thì tăng ánh sáng hoặc giảm độ phân giải.
+  \item \textbf{Chạy script.} Sau 3 giây đếm lùi, cửa sổ hiển thị bật lên. Hình ảnh trong cửa sổ được lật gương để người quay làm theo
+    như soi gương, nhưng dữ liệu lưu không lật vì game cũng gửi ảnh không lật lên model.
+  \item \textbf{Làm theo lời nhắc.} Thanh phía trên cửa sổ hiện động tác hiện tại và số giây còn lại. Trong 2 giây chuẩn bị, thanh chuyển
+    sang màu vàng và báo trước động tác kế tiếp; khi bắt đầu đoạn có nhãn, thanh chuyển sang màu xanh (hình~\ref{fig:thu-thap-khung}).
+    Bộ khung xương vẽ đè lên ảnh giúp người quay biết model có đang thấy mình; nếu không thấy hai vai, thanh trạng thái đổi sang
+    đỏ và nhắc lùi ra xa.
+  \item \textbf{Ghi và lưu.} Mỗi khung được ghi cùng thời gian, khớp sau lọc, khớp thô, nhãn theo lịch và thời gian xử lý. Sau 180 giây
+    (4 vòng) script tự dừng và lưu một file \texttt{.npz}; có thể bấm \texttt{q} để dừng sớm.
+  \item \textbf{Kiểm tra sau khi quay.} Script in số khung của từng lớp và tốc độ khung trung bình. Tín hiệu theo thời gian được vẽ lại
+    để kiểm tra nhãn khớp với chuyển động (hình~\ref{fig:thu-thap-lich}).
+\end{enumerate}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{thu-thap-khung.png}
+  \caption{Năm tư thế đang quay, vẽ lại từ khớp đã ghi của một lần quay (1\,m, 30 FPS), đúng như cửa sổ hiển thị của người quay
+    (lật gương). Dữ liệu chỉ lưu khớp nên không có ảnh webcam gốc.}
+  \label{fig:thu-thap-khung}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{thu-thap-lich.png}
+  \caption{Một lần quay đầy đủ (180 giây, 24 đoạn có nhãn). Hàng trên: nhãn theo lịch, vùng xám là đoạn chuẩn bị bị bỏ qua. Hai hàng dưới:
+    độ nâng tay và độ nghiêng hai cổ tay tính từ khớp. Tay vỗ cho dao động đều ở đoạn \texttt{flap}; \texttt{left} cho góc nghiêng dương
+    và \texttt{right} cho góc âm, đúng quy ước của game.}
+  \label{fig:thu-thap-lich}
+\end{figure}
+
+Trên hình~\ref{fig:thu-thap-lich}, tín hiệu đổi ngay sau mỗi đoạn chuẩn bị chứ không đổi giữa đoạn có nhãn, tức là 2 giây bỏ qua
+đủ để người quay đổi tư thế. Đây cũng là cách kiểm tra nhãn trái/phải trình bày ở cuối mục.
+
+Thứ tự bốn động tác được xáo ngẫu nhiên ở mỗi vòng để model không học theo trình tự quen thuộc ``trái, phải, vỗ, bổ nhào''.
+Đoạn \texttt{idle} đặt ở đầu và cuối mỗi vòng, nên lớp này xuất hiện nhiều gấp đôi các lớp còn lại.
+Đoạn chuẩn bị 2 giây bị bỏ qua vì người quay cần thời gian nghe nhắc và đổi tư thế; nhãn ở đoạn này sai nhiều nhất.
+
 Để đánh giá phần điều khiển, nhóm tự quay dữ liệu bằng \texttt{scripts/record\_session.py}.
 Script chạy đúng pipeline của trò chơi (cắt khung 3:4, cạnh dài 480 pixel, JPEG chất lượng 80, không lật gương) và
 lưu cả khớp thô lẫn khớp sau lọc.
@@ -176,3 +315,105 @@ chuyển tiếp.
 
 Tổng cộng 4.237 khung, trong đó khoảng một phần tư thuộc đoạn bỏ qua.
 Tốc độ khi quay thấp (model chạy trên CPU) là một hạn chế quan trọng, được bàn ở chương~\ref{ch:thuc-nghiem}.
+
+\subsection{Script thu thập dữ liệu}
+\label{sec:script-thu-thap}
+Năm lần quay đầu chỉ đạt 3,6--5,5 FPS nên không dùng được cửa sổ ngắn. Nhóm sửa \texttt{scripts/record\_session.py}
+để quay ở 30 FPS và quay lại dữ liệu. Script chạy lệnh sau (cần webcam và checkpoint model pose):
+\begin{verbatim}
+python scripts/record_session.py --person ten \
+    --distance 1m --rounds 4 \
+    --landscape --cam-size 1280x720
+\end{verbatim}
+Các lựa chọn chính:
+\begin{itemize}
+  \item \texttt{--person}, \texttt{--distance}, \texttt{--notes}: ghi người quay, khoảng cách tới camera, áo/ánh sáng vào tên file và \texttt{meta}.
+  \item \texttt{--rounds}: số vòng. Mỗi vòng gồm \texttt{idle}, bốn động tác theo thứ tự xáo ngẫu nhiên (\texttt{left}, \texttt{right},
+    \texttt{flap}, \texttt{dive}), rồi \texttt{idle}; mỗi đoạn có 2 giây chuẩn bị, nên mỗi vòng khoảng 45 giây và bốn vòng là 180 giây.
+  \item \texttt{--landscape}: khung ngang 4:3 như chế độ ngang của game, để dữ liệu quay khớp với lúc chơi.
+  \item \texttt{--cam-size}, MJPG và 30 FPS: mặc định OpenCV mở camera ở định dạng YUYV, độ phân giải cao thường chỉ còn 10--15 FPS.
+    Script in tốc độ đọc camera thực tế trước khi quay; dưới 20 khung/giây thì nên tăng ánh sáng hoặc giảm độ phân giải.
+  \item \texttt{--mode manual}: tự bấm phím gán nhãn (1 idle, 2 left, 3 right, 4 flap, 5 dive, 0 bỏ qua) thay cho lịch nhắc.
+\end{itemize}
+Mỗi khung hình đi qua đúng pipeline của game: cắt giữa, JPEG chất lượng 80, không lật gương, rồi tracker, flip-test và One-Euro.
+Cửa sổ hiển thị lật gương và phóng to (\texttt{--zoom}) để người quay dễ làm theo, nhưng dữ liệu lưu không lật và không phóng.
+Mỗi lần quay lưu một file \texttt{.npz} gồm thời gian, khớp sau lọc, khớp thô, nhãn từng khung (-1 là đoạn bỏ qua), thời gian xử lý và \texttt{meta}.
+
+Ba lần quay mới ở 30 FPS cho kết quả sau (cùng một người, camera 1280$\times$720, khung 480$\times$360):
+
+\begin{table}[H]
+  \centering
+  \caption{Ba lần quay ở 30 FPS}
+  \label{tab:session-30}
+  \begin{tabular}{c c r r r r}
+    \toprule
+    \textbf{Lần} & \textbf{Cách} & \textbf{Số khung} & \textbf{FPS} & \textbf{Thấy 2 cổ tay} & \textbf{Đoạn đảo nhãn} \\
+    \midrule
+    1 & 1 m & 5.402 & 30,0 & 97\% & 7/8 \\
+    2 & 1 m & 5.403 & 30,0 & 96\% & 0/8 \\
+    3 & 2 m & 5.403 & 30,0 & 99\% & 8/8 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+So với lần quay cũ, cả hai cổ tay được thấy ở 96--99\% số khung (trước đây 18--42\%), nhờ khung ngang và camera đủ nhanh.
+
+\paragraph{Kiểm tra nhãn trái và phải.}
+Lịch nhắc chỉ cho biết người quay \emph{được yêu cầu} làm gì, không đảm bảo họ làm đúng. Ở hai lần quay đầu, 15 trong 24 đoạn
+\texttt{left}/\texttt{right} có tay hạ thấp là tay ngược với quy ước của game (tay trái thấp hơn nghĩa là góc nghiêng dương và nhãn \texttt{left}).
+Nguyên nhân là chữ nhắc ban đầu không nói rõ cửa sổ hiển thị bị lật gương. Chữ nhắc đã được sửa. Với dữ liệu đã quay, script huấn luyện
+(\texttt{scripts/train\_action\_seq.py}, hàm \texttt{fix\_lr}) tính góc nghiêng thật của đường nối hai cổ tay trong từng đoạn; nếu
+|trung vị| từ 15° trở lên và dấu trái với quy ước thì đảo nhãn đoạn đó, rồi in danh sách đoạn đã đảo để kiểm tra bằng mắt.
+Bước này dùng hình học của chính dữ liệu, không đoán, nhưng vì nhãn lấy từ góc nghiêng nên các đoạn nghiêng nhẹ dưới 15° giữ nguyên nhãn gốc.
+
+\subsection{Thống kê bộ dữ liệu huấn luyện}
+\label{sec:thong-ke-webcam}
+Tổng cộng có 8 lần quay, 20.445 khung. Mỗi lần quay có đúng 24 đoạn có nhãn (8 đoạn \texttt{idle}, 4 đoạn cho mỗi động tác còn lại).
+Số khung của từng lớp ở bảng~\ref{tab:phan-bo-lop}; đoạn bỏ qua chiếm 26--27\% mỗi lần quay.
+
+\begin{table}[H]
+  \centering
+  \caption{Số khung có nhãn của từng lớp, theo hai đợt quay}
+  \label{tab:phan-bo-lop}
+  \begin{tabular}{l r r r r}
+    \toprule
+    \textbf{Lớp} & \textbf{5 lần đầu} & \textbf{3 lần 30 FPS} & \textbf{Tổng} & \textbf{Tỉ lệ} \\
+    \midrule
+    \texttt{idle}  & 1.143 & 4.320 & 5.463 & 36,4\% \\
+    \texttt{left}  & 454   & 1.800 & 2.254 & 15,0\% \\
+    \texttt{right} & 469   & 1.800 & 2.269 & 15,1\% \\
+    \texttt{flap}  & 580   & 2.160 & 2.740 & 18,3\% \\
+    \texttt{dive}  & 474   & 1.800 & 2.274 & 15,2\% \\
+    \midrule
+    Có nhãn (không tính bỏ qua) & 3.120 & 11.880 & 15.000 & \\
+    Bỏ qua (nhãn $-1$)          & 1.117 & 4.328  & 5.445  & \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Tỉ lệ ở cột cuối tính trên 15.000 khung có nhãn; ba lần quay 30 FPS chiếm 79\% số khung có nhãn, nên kết quả huấn luyện chủ yếu phụ thuộc vào đợt này.
+Bốn lớp động tác lệch nhau không nhiều (15--18\%), còn \texttt{idle} gấp hơn hai lần; khi tính macro-F1 mọi lớp được tính
+cùng trọng số nên lệch này không làm điểm số lạc quan. Đợt đầu quay ở 3,6--5,5 FPS nên mỗi đoạn chỉ có 15--30 khung, chưa đủ
+cho cửa sổ ngắn; đợt 30 FPS có khoảng 150--180 khung mỗi đoạn, đủ để cắt nhiều cửa sổ.
+
+\subsection{Từ lần quay đến mẫu huấn luyện}
+Mỗi lần quay là một chuỗi khung; bộ phân loại dùng cửa sổ trượt chứ không dùng từng khung riêng lẻ:
+\begin{enumerate}
+  \item Đọc file \texttt{.npz}, đảo nhãn trái/phải theo hình học nếu cần (mục~\ref{sec:script-thu-thap}).
+  \item Cắt cửa sổ nhân quả (chỉ dùng quá khứ) dài 0,2--0,8 giây, bước 0,1 giây.
+  \item Giữ cửa sổ có nhãn chiếm từ 70\% số khung và không phải đoạn bỏ qua; cửa sổ ở ranh giới hai động tác bị loại.
+  \item Tính 72 đặc trưng (bảng~\ref{tab:dac-trung}) từ khớp đã chuẩn hoá theo độ rộng vai.
+  \item Với tập huấn luyện, thêm bản lật ngang (đổi khớp trái--phải và nhãn \texttt{left}/\texttt{right}) để cân bằng hai hướng rẽ.
+\end{enumerate}
+Riêng mạng GRU học trực tiếp trên chuỗi khung ở 30 FPS, thay vì trên đặc trưng của cửa sổ; để chống quá khớp với số lượng dữ liệu
+nhỏ, mỗi chuỗi được nhân thêm bằng cách đổi tốc độ phát, thêm nhiễu và lật ngang.
+
+\subsection{Chia dữ liệu}
+\label{sec:chia-du-lieu}
+Các cửa sổ liền nhau chồng lên nhau gần hết, nên chia ngẫu nhiên theo cửa sổ sẽ để cửa sổ kiểm tra gần như trùng cửa sổ
+huấn luyện và cho số đo quá lạc quan. Vì vậy nhóm chia theo \emph{lần quay}: mỗi lượt bỏ một lần quay làm tập kiểm tra
+(LOSO), huấn luyện trên các lần còn lại, lấy trung bình. Chọn siêu tham số và ngưỡng cũng chỉ dùng các lần quay còn lại.
+Hai lần quay ở 2\,m còn được dùng riêng để kiểm tra việc huấn luyện ở 1\,m rồi chạy ở 2\,m, nhằm xem việc chuẩn hoá theo độ rộng vai
+có giữ được độ chính xác khi người đứng xa hơn không.
+Cách chia này chưa phải chia theo người: tám lần quay chỉ đến từ một hoặc hai người quay (xem tên trong \texttt{meta}), nên
+kết quả không nói được độ chính xác với người lạ (mục~\ref{sec:han-che-du-lieu}).

@@ -50,8 +50,8 @@ Với ViT-S, ảnh $256\times256$ chia thành mảnh $16\times16$ cho 256 token;
     \toprule
     \textbf{Mục} & \textbf{ResNet18} & \textbf{ViT-S} & \textbf{MobileOne-S1} \\
     \midrule
-    Số epoch & 20 & 30 & 30 (dự kiến) \\
-    Batch & 128 & 128 & 128 (dự kiến) \\
+    Số epoch & 20 & 30 & 30 (chạy được 11) \\
+    Batch & 128 & 128 & 128 \\
     Learning rate & $10^{-3}$ & $5\cdot10^{-4}$ & $10^{-3}$ \\
     Weight decay & $10^{-4}$ & 0,1 & $10^{-4}$ \\
     Cắt gradient & không & chuẩn 1,0 & không \\
@@ -105,21 +105,26 @@ Mỗi epoch của cả ResNet18 và ViT-S mất khoảng 16 phút.
 \begin{figure}[H]
   \centering
   \includegraphics[width=\textwidth]{duong-cong-train.png}
-  \caption{Loss huấn luyện và AP trên val2017 của hai model đã huấn luyện}
+  \caption{Loss huấn luyện và AP trên val2017 của ba model}
   \label{fig:duong-cong}
 \end{figure}
 
 \input{chapters/bang/epoch}
 
-Cả hai model tăng nhanh trong 5 epoch đầu rồi chậm dần; phần tăng cuối đi cùng lúc learning rate giảm về 0.
+Cả ba model tăng nhanh trong 5 epoch đầu rồi chậm dần; phần tăng cuối đi cùng lúc learning rate giảm về 0.
 ResNet18 đạt 57,5\% sau 10 epoch và chỉ thêm khoảng 4,3 điểm trong 10 epoch sau.
 ViT-S gần như đi ngang từ epoch 25, cho thấy 30 epoch đã đủ cho cấu hình này.
 Ở cùng epoch 20, ViT-S đạt 64,0\% so với 61,8\% của ResNet18; cần lưu ý ViT-S chạy lịch cosine 30 epoch nên lúc đó
 learning rate chưa giảm hết.
 
 \subsection{MobileOne-S1}
-Mã huấn luyện và notebook cho MobileOne-S1 đã sẵn sàng và đã chạy thử 1 epoch trên 640 mẫu để kiểm tra pipeline
-(huấn luyện, đánh giá, gộp nhánh, nạp vào server).
-Phép gộp nhánh giảm số tham số từ 6,69 xuống 6,63 triệu, đầu ra sai khác tối đa khoảng $2\cdot10^{-8}$.
+MobileOne-S1 được đặt 30 epoch với giới hạn 8 giờ, nhưng mỗi epoch mất khoảng 43 phút nên phiên huấn luyện tự dừng sau
+epoch 11.
+Thời gian một epoch dài hơn ResNet18 và ViT-S khoảng 2,7 lần dù model ít tham số hơn; nhóm chưa tìm hiểu nguyên nhân.
+Khi dừng, AP đạt 59,0\% và vẫn đang tăng (57,5\%, 58,0\%, 59,0\% ở ba epoch cuối).
+Ở cùng epoch 11, ResNet18 đạt 58,5\% và ViT-S đạt 61,0\%, nhưng learning rate lúc đó của ba model khác nhau
+($7{,}0\cdot10^{-4}$ ở MobileOne-S1, $4{,}2\cdot10^{-4}$ ở ResNet18 và $3{,}5\cdot10^{-4}$ ở ViT-S).
+Phép gộp nhánh giảm số tham số từ 6,69 xuống 6,63 triệu.
 
-\chuatrienkhai{MobileOne-S1 chưa được huấn luyện đầy đủ, nên chưa có số liệu độ chính xác.}
+Do giới hạn thời gian, nhóm giữ nguyên kết quả 11/30 epoch (learning rate chưa giảm về 0) và không huấn luyện tiếp từ
+\texttt{last.pt}. Vì vậy MobileOne-S1 chưa được so sánh công bằng với hai model còn lại; xem mục~\ref{sec:han-che-du-lieu}.

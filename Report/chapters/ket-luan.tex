@@ -3,10 +3,12 @@
 
 \section{Kết quả đạt được}
 \begin{itemize}
-  \item Tự huấn luyện hai model pose: ResNet18 đạt AP 61,8\% và ViT-S đạt AP 65,1\% trên val2017.
+  \item Tự huấn luyện ba model pose, AP trên val2017: ViT-S 65,1\%, ResNet18 61,8\% và MobileOne-S1 59,0\% (mới 11/30 epoch, lịch chưa kết thúc).
   \item Xây dựng API, tracker, bộ lọc và trò chơi 3D điều khiển bằng cơ thể.
   \item Bộ phân loại hành động đạt macro-F1 0,876 và đã tích hợp vào server.
-  \item Chuẩn bị MobileOne-S1 làm phương án độ trễ thấp.
+  \item So sánh độ chính xác và độ trễ của ba loại backbone: CNN, Transformer và CNN tái tham số hoá.
+  \item Phân tích dữ liệu COCO (số khớp, kích thước người, khớp bị che) để biện luận bộ lọc mẫu, và ablation thu nhỏ cho
+        tăng cường dữ liệu, khởi tạo ImageNet và độ rộng heatmap.
 \end{itemize}
 
 \section{Bài học rút ra}
@@ -18,6 +20,8 @@
   \item \textbf{Số đo trên COCO không phải số đo trong trò chơi.} AP đo với bbox của nhãn, còn khi chơi phải tự tìm
         vùng người.
   \item \textbf{Tốc độ ghi dữ liệu ảnh hưởng mọi kết luận} về động tác theo thời gian.
+  \item \textbf{Độ đo phải khớp mục tiêu.} Ở ablation, tăng cường dữ liệu làm AP COCO giảm nhưng PCK trên khung thân trên
+        (giống webcam) tăng hơn 6 điểm; còn khởi tạo ImageNet quan trọng hơn mọi phép tăng cường (chênh 15,9 điểm AP).
 \end{itemize}
 
 \section{Hạn chế}
@@ -26,10 +30,12 @@ AP còn thấp hơn các model lớn hiện nay; khoảng cách giữa COCO và 
 
 \section{Việc tiếp theo}
 \begin{enumerate}
-  \item Huấn luyện đầy đủ MobileOne-S1 và trả lời câu hỏi: đổi bao nhiêu AP để lấy độ trễ thấp hơn.
+  \item Huấn luyện MobileOne-S1 đủ 30 epoch (tiếp từ \texttt{last.pt}, cần khoảng 14 giờ trên Kaggle) và trả lời câu hỏi:
+        đổi bao nhiêu AP để lấy độ trễ thấp hơn.
   \item Huấn luyện ResNet18 đủ 30 epoch để so sánh công bằng.
   \item Quay lại dữ liệu ở từ 15 FPS trở lên, thêm 2--4 người, đánh giá bỏ từng người ra.
-  \item Đo độ trễ từ đầu đến cuối và tỉ lệ báo nhầm khi chơi, so sánh ba chế độ điều khiển.
-  \item Làm thí nghiệm bỏ từng phép tăng cường dữ liệu; thử tăng góc xoay.
+  \item Đo tỉ lệ báo nhầm khi chơi, so sánh ba chế độ điều khiển.
+  \item Lặp lại ablation với lịch 30 epoch, nhiều seed, và thêm ablation kích thước đầu vào (192 và 256); thử tăng góc xoay.
+  \item Thử hạ ngưỡng lọc 5 khớp xuống 1 hoặc 3 khớp để kiểm tra biện luận trong chương~\ref{ch:du-lieu}.
   \item Đánh giá trên ảnh webcam có gán nhãn.
 \end{enumerate}

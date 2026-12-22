@@ -54,6 +54,7 @@ Trình duyệt cắt khung hình tỉ lệ 3:4, thu cạnh dài về 480 pixel v
 Mỗi kết nối có tracker, bộ lọc và bộ đệm động tác riêng.
 
 \section{Tracker và lọc}
+\label{sec:tracker}
 \begin{algorithm}[H]
   \caption{Xử lý một khung hình}
   \begin{algorithmic}[1]
@@ -99,4 +100,39 @@ Lệnh từ người chơi được đưa vào mô hình bay đơn giản. Độ
 mỗi cú vỗ tạo gia tốc đi lên tỉ lệ với \texttt{flap}; bổ nhào làm chúc xuống và tăng tốc; khi không vỗ, chim mất dần
 độ cao.
 
-\chuatrienkhai{Chưa có ảnh chụp khi chơi bằng webcam và chưa có đánh giá của người chơi thử.}
+Nhóm chưa có đánh giá của người chơi thử ngoài nhóm (mục~\ref{sec:han-che-du-lieu}).
+
+\section{Kết quả sản phẩm}
+\label{sec:ket-qua-san-pham}
+Sản phẩm gồm hai phần chạy trên cùng một server: trò chơi web (hình~\ref{fig:mo-dau}, \ref{fig:dang-bay}) và API.
+Tài liệu API tự sinh của FastAPI ở \texttt{/docs} liệt kê các điểm cuối (hình~\ref{fig:swagger}).
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.95\textwidth]{api-swagger.png}
+  \caption{Giao diện Swagger của API tại \texttt{/docs}}
+  \label{fig:swagger}
+\end{figure}
+
+\subsection*{Gọi API}
+Đầu vào là một ảnh, đầu ra là JSON (đã rút gọn, chỉ giữ hai trong 17 khớp):
+\begin{lstlisting}[language=bash]
+curl -F "file=@anh.jpg" http://localhost:8765/api/predict
+\end{lstlisting}
+\begin{lstlisting}[language={}]
+{"width": 640, "height": 480,
+ "keypoints": [{"name": "left_shoulder", "x": 0.879, "y": 0.255, "score": 0.399},
+               {"name": "right_shoulder", "x": 0.754, "y": 0.245, "score": 0.407}, ...],
+ "control": {"present": true, "bank": 0.174, "flap": 0.0, "dive": 0.794, ...},
+ "latency_ms": 14.2}
+\end{lstlisting}
+Toạ độ đã chuẩn hoá về $[0,1]$. Điểm cuối \texttt{/api/predict/image} nhận cùng đầu vào và trả về ảnh JPEG có vẽ khung xương
+(hình~\ref{fig:api-anh}); \texttt{/api/model/info} trả về cấu hình và AP của model đang chạy; \texttt{/api/options} liệt kê các
+model và chế độ điều khiển có thể chọn.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.5\textwidth]{api-predict-image.png}
+  \caption{Kết quả của \texttt{/api/predict/image} trên một ảnh val2017}
+  \label{fig:api-anh}
+\end{figure}

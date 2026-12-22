@@ -1,0 +1,18 @@
+ttien_1m_20261217-215353: 30 FPS, 5402 khung, đảo nhãn 7 đoạn [('left', 18.0, -41), ('left', 77.0, -40), ('left', 114.0, -38), ('right', 25.0, 39), ('right', 70.0, 39), ('right', 100.0, 43), ('right', 167.0, 42)]
+ttien_1m_20261217-220554: 30 FPS, 5403 khung, đảo nhãn 0 đoạn []
+ttien_2m_20261217-215938: 30 FPS, 5403 khung, đảo nhãn 8 đoạn [('left', 10.0, -35), ('left', 62.0, -44), ('left', 107.0, -39), ('left', 167.0, -37), ('right', 17.0, 43), ('right', 77.0, 39), ('right', 114.0, 48), ('right', 160.0, 45)]
+fold 0: giữ ra ttien_1m_20261217-215353 macro-F1 0.889
+fold 1: giữ ra ttien_1m_20261217-220554 macro-F1 0.887
+fold 2: giữ ra ttien_2m_20261217-215938 macro-F1 0.958
+
+LOSO macro-F1 (theo khung, RF cửa sổ 0.3s): 0.912
+F1 từng lớp: {'idle': 0.916, 'left': 0.924, 'right': 0.909, 'flap': 0.882, 'dive': 0.928}
+Thời gian nhận ra: {"idle": {"n": 24, "miss": 1, "median_s": 0.133}, "left": {"n": 13, "miss": 0, "median_s": 0.167}, "right": {"n": 11, "miss": 0, "median_s": 0.267}, "flap": {"n": 12, "miss": 1, "median_s": 0.033}, "dive": {"n": 12, "miss": 1, "median_s": 0.167}}
+Ma trận nhầm lẫn (hàng=thật, cột=dự đoán; idle,left,right,flap,dive):
+  idle   [3981, 56, 30, 140, 113]
+  left   [20, 1801, 113, 16, 0]
+  right  [26, 83, 1500, 41, 0]
+  flap   [251, 6, 7, 1889, 7]
+  dive   [98, 3, 0, 38, 1661]
+Đã giữ bản cũ: /mnt/data/1_Projects/PatternRecognition/checkpoints/action/action_clf_old.joblib
+Đã cài /mnt/data/1_Projects/PatternRecognition/checkpoints/action/action_clf.joblib

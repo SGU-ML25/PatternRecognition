@@ -1,0 +1,96 @@
+$ /usr/bin/python3 /kaggle/working/repo/training/train.py --backbone mobileone_s1 --epochs 30 --bs 128 --out /kaggle/working/out/mobileone_s1 --max-hours 8
+===== Bắt đầu: /kaggle/working/repo/training/train.py --backbone mobileone_s1 --epochs 30 --bs 128 --out /kaggle/working/out/mobileone_s1 --max-hours 8
+config: {'backbone': 'mobileone_s1', 'epochs': 30, 'aug': 'full', 'bs': 128, 'lr': 0.001, 'max_hours': 8.0, 'workers': 4, 'limit': 0, 'eval_limit': 0, 'out': '/kaggle/working/out/mobileone_s1', 'resume': False, 'resume_from': None}
+torch 2.11.0+cu130 | GPU: ['Tesla T4', 'Tesla T4']
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+DataParallel trên 2 GPU
+mobileone_s1: 127392 mẫu train, 995 iter/epoch, 6352 mẫu val
+ep 1 it 0/995 loss 0.001020 lr 2.01e-06 4 img/s | RAM train 4.5 GB, máy còn 25.5 GB
+ep 1 it 200/995 loss 0.000817 lr 2.03e-04 51 img/s | RAM train 4.8 GB, máy còn 25.1 GB
+ep 1 it 400/995 loss 0.000731 lr 4.04e-04 53 img/s | RAM train 5.1 GB, máy còn 24.8 GB
+ep 1 it 600/995 loss 0.000682 lr 6.04e-04 53 img/s | RAM train 5.5 GB, máy còn 24.5 GB
+ep 1 it 800/995 loss 0.000650 lr 8.05e-04 54 img/s | RAM train 5.8 GB, máy còn 24.1 GB
+== ep 1: loss 0.000627 AP 0.3828 AP50 0.7249 PCK@0.1(control) 0.7618 (43.3 phút)
+   -> best.pt (AP 0.3828)
+   sau epoch 1: RAM train 6.6 GB, máy còn 23.3 GB -> dọn: RAM train 6.6 GB, máy còn 23.3 GB
+ep 2 it 0/995 loss 0.000513 lr 9.97e-04 35 img/s | RAM train 6.6 GB, máy còn 23.1 GB
+ep 2 it 200/995 loss 0.000518 lr 9.96e-04 54 img/s | RAM train 6.9 GB, máy còn 23.0 GB
+ep 2 it 400/995 loss 0.000511 lr 9.95e-04 54 img/s | RAM train 7.2 GB, máy còn 22.7 GB
+ep 2 it 600/995 loss 0.000505 lr 9.93e-04 54 img/s | RAM train 7.5 GB, máy còn 22.4 GB
+ep 2 it 800/995 loss 0.000501 lr 9.91e-04 55 img/s | RAM train 7.9 GB, máy còn 22.1 GB
+== ep 2: loss 0.000497 AP 0.4515 AP50 0.7719 PCK@0.1(control) 0.7929 (42.8 phút)
+   -> best.pt (AP 0.4515)
+   sau epoch 2: RAM train 8.6 GB, máy còn 21.4 GB -> dọn: RAM train 8.5 GB, máy còn 21.4 GB
+ep 3 it 0/995 loss 0.000478 lr 9.89e-04 36 img/s | RAM train 8.5 GB, máy còn 21.1 GB
+ep 3 it 200/995 loss 0.000471 lr 9.87e-04 55 img/s | RAM train 8.9 GB, máy còn 21.0 GB
+ep 3 it 400/995 loss 0.000469 lr 9.84e-04 55 img/s | RAM train 9.2 GB, máy còn 20.7 GB
+ep 3 it 600/995 loss 0.000467 lr 9.82e-04 55 img/s | RAM train 9.5 GB, máy còn 20.2 GB
+ep 3 it 800/995 loss 0.000465 lr 9.79e-04 55 img/s | RAM train 9.8 GB, máy còn 19.9 GB
+== ep 3: loss 0.000462 AP 0.4902 AP50 0.7962 PCK@0.1(control) 0.8151 (42.7 phút)
+   -> best.pt (AP 0.4902)
+   sau epoch 3: RAM train 10.5 GB, máy còn 19.2 GB -> dọn: RAM train 10.5 GB, máy còn 19.3 GB
+ep 4 it 0/995 loss 0.000462 lr 9.76e-04 35 img/s | RAM train 10.5 GB, máy còn 19.2 GB
+ep 4 it 200/995 loss 0.000451 lr 9.72e-04 54 img/s | RAM train 10.8 GB, máy còn 18.9 GB
+ep 4 it 400/995 loss 0.000447 lr 9.69e-04 54 img/s | RAM train 11.1 GB, máy còn 18.5 GB
+ep 4 it 600/995 loss 0.000446 lr 9.65e-04 54 img/s | RAM train 11.5 GB, máy còn 18.2 GB
+ep 4 it 800/995 loss 0.000444 lr 9.61e-04 54 img/s | RAM train 11.8 GB, máy còn 17.9 GB
+== ep 4: loss 0.000443 AP 0.5069 AP50 0.8037 PCK@0.1(control) 0.8222 (42.9 phút)
+   -> best.pt (AP 0.5069)
+   sau epoch 4: RAM train 12.5 GB, máy còn 17.3 GB -> dọn: RAM train 12.4 GB, máy còn 17.3 GB
+ep 5 it 0/995 loss 0.000472 lr 9.57e-04 36 img/s | RAM train 12.4 GB, máy còn 17.3 GB
+ep 5 it 200/995 loss 0.000432 lr 9.52e-04 54 img/s | RAM train 12.8 GB, máy còn 17.0 GB
+ep 5 it 400/995 loss 0.000433 lr 9.48e-04 54 img/s | RAM train 13.1 GB, máy còn 16.7 GB
+ep 5 it 600/995 loss 0.000433 lr 9.43e-04 55 img/s | RAM train 13.4 GB, máy còn 16.4 GB
+ep 5 it 800/995 loss 0.000431 lr 9.38e-04 54 img/s | RAM train 13.7 GB, máy còn 16.0 GB
+== ep 5: loss 0.000431 AP 0.5321 AP50 0.8191 PCK@0.1(control) 0.8331 (42.9 phút)
+   -> best.pt (AP 0.5321)
+   sau epoch 5: RAM train 14.4 GB, máy còn 15.3 GB -> dọn: RAM train 14.4 GB, máy còn 15.4 GB
+ep 6 it 0/995 loss 0.000432 lr 9.33e-04 36 img/s | RAM train 14.4 GB, máy còn 15.2 GB
+ep 6 it 200/995 loss 0.000424 lr 9.28e-04 54 img/s | RAM train 14.7 GB, máy còn 15.0 GB
+ep 6 it 400/995 loss 0.000423 lr 9.22e-04 54 img/s | RAM train 15.0 GB, máy còn 14.6 GB
+ep 6 it 600/995 loss 0.000423 lr 9.16e-04 54 img/s | RAM train 15.4 GB, máy còn 14.3 GB
+ep 6 it 800/995 loss 0.000422 lr 9.10e-04 55 img/s | RAM train 15.7 GB, máy còn 14.0 GB
+== ep 6: loss 0.000421 AP 0.5492 AP50 0.8302 PCK@0.1(control) 0.8469 (42.8 phút)
+   -> best.pt (AP 0.5492)
+   sau epoch 6: RAM train 16.4 GB, máy còn 13.4 GB -> dọn: RAM train 16.3 GB, máy còn 13.4 GB
+ep 7 it 0/995 loss 0.000431 lr 9.04e-04 37 img/s | RAM train 16.3 GB, máy còn 13.4 GB
+ep 7 it 200/995 loss 0.000416 lr 8.98e-04 54 img/s | RAM train 16.7 GB, máy còn 13.1 GB
+ep 7 it 400/995 loss 0.000413 lr 8.92e-04 55 img/s | RAM train 17.0 GB, máy còn 12.8 GB
+ep 7 it 600/995 loss 0.000412 lr 8.85e-04 55 img/s | RAM train 17.3 GB, máy còn 12.4 GB
+ep 7 it 800/995 loss 0.000412 lr 8.78e-04 55 img/s | RAM train 17.6 GB, máy còn 12.1 GB
+== ep 7: loss 0.000411 AP 0.5286 AP50 0.8077 PCK@0.1(control) 0.8244 (42.8 phút)
+   sau epoch 7: RAM train 18.3 GB, máy còn 11.4 GB -> dọn: RAM train 18.3 GB, máy còn 11.5 GB
+ep 8 it 0/995 loss 0.000398 lr 8.72e-04 37 img/s | RAM train 18.3 GB, máy còn 11.2 GB
+ep 8 it 200/995 loss 0.000404 lr 8.64e-04 54 img/s | RAM train 18.6 GB, máy còn 11.1 GB
+ep 8 it 400/995 loss 0.000404 lr 8.57e-04 54 img/s | RAM train 18.9 GB, máy còn 10.7 GB
+ep 8 it 600/995 loss 0.000403 lr 8.50e-04 55 img/s | RAM train 19.2 GB, máy còn 10.4 GB
+ep 8 it 800/995 loss 0.000403 lr 8.42e-04 55 img/s | RAM train 19.6 GB, máy còn 10.1 GB
+== ep 8: loss 0.000403 AP 0.5588 AP50 0.8298 PCK@0.1(control) 0.8439 (42.8 phút)
+   -> best.pt (AP 0.5588)
+   sau epoch 8: RAM train 20.3 GB, máy còn 9.5 GB -> dọn: RAM train 20.2 GB, máy còn 9.5 GB
+ep 9 it 0/995 loss 0.000402 lr 8.35e-04 37 img/s | RAM train 20.2 GB, máy còn 9.3 GB
+ep 9 it 200/995 loss 0.000399 lr 8.27e-04 54 img/s | RAM train 20.5 GB, máy còn 9.2 GB
+ep 9 it 400/995 loss 0.000398 lr 8.19e-04 54 img/s | RAM train 20.9 GB, máy còn 8.8 GB
+ep 9 it 600/995 loss 0.000398 lr 8.10e-04 54 img/s | RAM train 21.2 GB, máy còn 8.5 GB
+ep 9 it 800/995 loss 0.000397 lr 8.02e-04 54 img/s | RAM train 21.5 GB, máy còn 8.3 GB
+== ep 9: loss 0.000397 AP 0.5750 AP50 0.8393 PCK@0.1(control) 0.8572 (42.9 phút)
+   -> best.pt (AP 0.5750)
+   sau epoch 9: RAM train 22.1 GB, máy còn 7.6 GB -> dọn: RAM train 22.1 GB, máy còn 7.7 GB
+ep 10 it 0/995 loss 0.000349 lr 7.94e-04 37 img/s | RAM train 22.1 GB, máy còn 7.5 GB
+ep 10 it 200/995 loss 0.000389 lr 7.85e-04 54 img/s | RAM train 22.4 GB, máy còn 7.3 GB
+ep 10 it 400/995 loss 0.000389 lr 7.77e-04 54 img/s | RAM train 22.7 GB, máy còn 6.9 GB
+ep 10 it 600/995 loss 0.000390 lr 7.68e-04 54 img/s | RAM train 23.1 GB, máy còn 6.6 GB
+ep 10 it 800/995 loss 0.000391 lr 7.59e-04 54 img/s | RAM train 23.4 GB, máy còn 6.3 GB
+== ep 10: loss 0.000390 AP 0.5800 AP50 0.8411 PCK@0.1(control) 0.8600 (43.2 phút)
+   -> best.pt (AP 0.5800)
+   sau epoch 10: RAM train 24.1 GB, máy còn 5.7 GB -> dọn: RAM train 24.0 GB, máy còn 5.7 GB
+ep 11 it 0/995 loss 0.000363 lr 7.50e-04 37 img/s | RAM train 24.1 GB, máy còn 5.5 GB
+ep 11 it 200/995 loss 0.000383 lr 7.41e-04 54 img/s | RAM train 24.4 GB, máy còn 5.4 GB
+ep 11 it 400/995 loss 0.000385 lr 7.32e-04 54 img/s | RAM train 24.7 GB, máy còn 5.0 GB
+ep 11 it 600/995 loss 0.000384 lr 7.22e-04 54 img/s | RAM train 24.9 GB, máy còn 4.7 GB
+ep 11 it 800/995 loss 0.000384 lr 7.13e-04 54 img/s | RAM train 24.9 GB, máy còn 4.4 GB
+== ep 11: loss 0.000384 AP 0.5901 AP50 0.8500 PCK@0.1(control) 0.8655 (43.1 phút)
+   -> best.pt (AP 0.5901)
+   sau epoch 11: RAM train 25.6 GB, máy còn 3.8 GB -> dọn: RAM train 25.5 GB, máy còn 3.8 GB
+===== Dừng sau epoch 11/30: đã dùng 7.9h, giới hạn 8.0h. Train tiếp bằng --resume-from /kaggle/working/out/mobileone_s1/last.pt
+===== Xong: best AP 0.5901

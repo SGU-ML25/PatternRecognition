@@ -12,3 +12,10 @@ kaggle/smoke_*/
 __pycache__/
 *.pyc
 .ipynb_checkpoints/
+
+# ảnh chụp giao diện khi quay có mặt người: không đưa lên git
+/data/snapshots/
+/Report/figures/ui/
+/Report/figures/game/
+/Report/figures/game-webcam.png
+*last*.pt

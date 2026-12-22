@@ -20,10 +20,11 @@ AUG_LEVELS = ["none",     # không tăng cường
 
 
 class CocoPoseCrops(Dataset):
-    def __init__(self, split, train, aug="full", upper=False):
+    def __init__(self, split, train, aug="full", upper=False, sigma=2.0):
         """upper=True (chỉ để đánh giá): mô phỏng webcam, cắt quanh nửa người trên, giữ người thấy >= 4 khớp trên."""
         assert aug in AUG_LEVELS
         self.split, self.train, self.aug, self.upper = split, train, aug, upper
+        self.sigma = sigma
         idx = np.load(CROPS / f"{split}_index.npz")
         self.ann_id = idx["ann_id"]
         self.image_id = idx["image_id"]
@@ -88,6 +89,6 @@ class CocoPoseCrops(Dataset):
             kp_in, vis = kp_in[FLIP_INDEX], vis[FLIP_INDEX]
         if self.train and self.aug in ("color", "full"):
             inp = self._color(inp)
-        hm, w = make_heatmaps(kp_in, vis)
+        hm, w = make_heatmaps(kp_in, vis, self.sigma)
         return (torch.from_numpy(to_uint8_chw(inp)), torch.from_numpy(hm), torch.from_numpy(w),
                 torch.from_numpy(M), i)

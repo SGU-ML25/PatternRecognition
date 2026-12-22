@@ -1,0 +1,31 @@
+$ /usr/bin/python3 /kaggle/working/repo/training/evaluate.py --ckpt /kaggle/working/out/mobileone_s1/best.pt --out /kaggle/working/out/eval_mobileone_s1.json
+{
+  "checkpoint": "/kaggle/working/out/mobileone_s1/best.pt",
+  "backbone": "mobileone_s1",
+  "epoch": 11,
+  "flip_test": true,
+  "num_instances": 6352,
+  "params_M": 6.632529,
+  "coco": {
+    "AP": 0.590184114408949,
+    "AP50": 0.8501959890061193,
+    "AP75": 0.6576112946187924,
+    "AP_M": 0.5649901794253596,
+    "AP_L": 0.6298845514388833,
+    "AR": 0.6298173803526448,
+    "AR50": 0.8630352644836272,
+    "AR75": 0.6919080604534005,
+    "AR_M": 0.5958208139852499,
+    "AR_L": 0.6789669267930136
+  },
+  "latency_ms_fp16_bs1": 5.81879306000701,
+  "upper_body": {
+    "num_instances": 5736,
+    "PCK@0.05": 0.746530354247396,
+    "PCK@0.1": 0.8827603264902301,
+    "PCK@0.2": 0.9510539478385137
+  }
+}
+PCK@0.05 all=0.773 control=0.721
+PCK@0.1 all=0.882 control=0.866
+PCK@0.2 all=0.939 control=0.935
